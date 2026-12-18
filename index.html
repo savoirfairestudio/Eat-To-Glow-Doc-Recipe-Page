@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Details Page</title>
+<meta name="claude:search" content="An interactive recipe page prototype that connects to a guided cook mode. The recipe page has a hero photo with cook stats, ingredient list with servings and unit controls, recipe swaps, nutrition facts, a chef video and selectable instructions; the Cook Mode button opens a step-by-step view with step videos, tappable timers and per-step ingredient tiles. Cream and olive palette with burgundy and orange accents, like a meal-plan or recipe app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Fraunces:opsz,wght@9..144,400&family=Instrument+Sans:wght@400;500&display=swap">
+<style>
+/* VOICE: a warm, editorial recipe page that hands off to a calm cook mode
+   IDEA: the printed recipe card and the counter-top cook view are one object
+   PICTURE: the dish hero photo; in cook mode, the step video
+   COLOUR and TYPE: cream #ecf2e1, card #f6fceb, burgundy #4d1b1e, ink #3c1518, olive #403d06, orange #ce623e; Prody / MNKY Caesar / WT Garton (local) with Fraunces, Instrument Sans, DM Mono fallbacks
+   LAYOUT: Figma grid: 1440 frame, 12 columns, 80px margins, 16px gutters; type sizes copied from the frames */
+@font-face{font-family:"Brand Serif";src:local("Prody"),local("Prody Regular"),local("Prody-Regular")}
+@font-face{font-family:"Brand Sans";src:local("MNKY Caesar TRIAL"),local("MNKY Caesar TRIAL Regular"),local("MNKYCaesarTRIAL-Regular"),local("MNKY Caesar")}
+@font-face{font-family:"Brand Sans";font-weight:500;src:local("MNKY Caesar TRIAL Medium"),local("MNKYCaesarTRIAL-Medium"),local("MNKY Caesar Medium"),local("MNKY Caesar TRIAL"),local("MNKY Caesar TRIAL Regular"),local("MNKYCaesarTRIAL-Regular"),local("MNKY Caesar")}
+@font-face{font-family:"Brand Sans";font-weight:600;src:local("MNKY Caesar TRIAL Semibold"),local("MNKY Caesar TRIAL SemiBold"),local("MNKYCaesarTRIAL-Semibold"),local("MNKYCaesarTRIAL-SemiBold"),local("MNKY Caesar Semibold"),local("MNKY Caesar TRIAL Medium"),local("MNKYCaesarTRIAL-Medium"),local("MNKY Caesar TRIAL"),local("MNKY Caesar TRIAL Regular"),local("MNKYCaesarTRIAL-Regular"),local("MNKY Caesar")}
+@font-face{font-family:"Brand Mark";src:local("WT Garton Sans Ornate Unlicensed"),local("WT Garton Sans Ornate Unlicensed Regular"),local("WTGartonSansOrnateUnlicensed-Regular"),local("WT Garton Sans Ornate")}
+:root{color-scheme:light;--olive:#403d06;--cream:#ecf2e1;--sage:#d0d0b4;--burg:#4d1b1e;--ink:#3c1518;--brown:#553d21;--orange:#ce623e;--card:#f6fceb;--more:#f9ffee;--btn:#e3e9d9;--btn2:#d8decd;
+--serif:"Brand Serif","Fraunces",Georgia,serif;--sans:"Brand Sans","Instrument Sans",system-ui,sans-serif;--mark:"Brand Mark","DM Mono",ui-monospace,monospace;--mls:-.05em;--pad:clamp(20px,5.56vw,80px)}
+html.bm{--mls:-.12em}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--cream);color:var(--burg)}
+body{font:400 16px/1.1 var(--sans);letter-spacing:-.02em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html.cooking body{overflow:hidden}
+button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.cook button:focus-visible,.cook [tabindex]:focus-visible{outline-color:var(--cream)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="tx1" filterUnits="userSpaceOnUse" x="-20" y="-20" width="90" height="90" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0714" numOctaves="3" seed="4249"/><feDisplacementMap in="SourceGraphic" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="tx2" filterUnits="userSpaceOnUse" x="-20" y="-20" width="90" height="90" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.1159" numOctaves="3" seed="2836"/><feDisplacementMap in="SourceGraphic" scale="1.44" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="tx3" filterUnits="userSpaceOnUse" x="-20" y="-20" width="90" height="90" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0417" numOctaves="3" seed="1491"/><feDisplacementMap in="SourceGraphic" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="tx4" filterUnits="userSpaceOnUse" x="-20" y="-20" width="90" height="90" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.1071" numOctaves="3" seed="4249"/><feDisplacementMap in="SourceGraphic" scale="1.33" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="tx5" filterUnits="userSpaceOnUse" x="-20" y="-20" width="90" height="90" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0476" numOctaves="3" seed="1491"/><feDisplacementMap in="SourceGraphic" scale="1.75" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+
+<!-- ============================== RECIPE PAGE ============================== -->
+<style>
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad)}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px}
+.r-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:50px;margin-top:24px}
+.r-nav .logo{width:77px;height:50px}
+.r-links{display:flex;gap:31px;font-size:16px}
+.r-links a{padding:6px 0;border-bottom:1px solid transparent}
+.r-links a[aria-current]{border-color:var(--burg)}
+.r-me{justify-self:end;display:flex;align-items:center;gap:16px}
+.r-me img{width:50px;height:50px;border-radius:50%;object-fit:cover}
+.r-me button{width:40px;height:40px;display:grid;place-items:center}
+.hero{margin-top:66px;align-items:stretch}
+.hero-l{grid-column:span 5;display:flex;flex-direction:column}
+.crumb{font-size:12px;letter-spacing:0;color:var(--ink);margin:0}
+.crumb span{opacity:.5}
+.tag{align-self:flex-start;margin-top:41px;background:var(--olive);color:var(--cream);font-size:12px;font-weight:600;line-height:12px;letter-spacing:.003em;text-transform:uppercase;padding:12px;border-radius:6px}
+.hero h1{font:400 clamp(48px,5.56vw,80px)/1 var(--serif);letter-spacing:-.01em;margin:16px 0 0}
+.lede{font-size:16px;line-height:1.4;letter-spacing:-.02em;max-width:344px;margin:28px 0 0}
+.acts{margin-top:auto;padding-top:32px;display:flex;gap:4px;flex-wrap:wrap}
+.rbtn{display:inline-flex;align-items:center;gap:16px;height:56px;padding:2px 16px 2px 2px;border-radius:8px;background:var(--btn);font-size:16px;transition:background .2s}
+.rbtn:hover{background:#dbe2cf}
+.rbtn i{width:52px;height:52px;border-radius:6px;background:var(--btn2);display:grid;place-items:center}
+.rbtn .lbl{display:grid;text-align:left}.rbtn .lbl>span{grid-area:1/1}
+.rbtn[aria-pressed=true] .lbl .a,.rbtn[aria-pressed=false] .lbl .b{visibility:hidden}
+.rbtn[aria-pressed=true] i{background:var(--burg)}
+.rbtn[aria-pressed=true] i svg *{stroke:var(--cream)}
+.rbtn[aria-pressed=true]{background:var(--burg);color:var(--card)}
+.rbtn[aria-pressed=true] i{background:rgba(246,252,235,.14)}
+.hero-p{grid-column:span 7;position:relative;aspect-ratio:740/602;border-radius:24px;overflow:hidden}
+.hero-p>img{width:100%;height:100%;object-fit:cover}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:524px;margin-top:20px}
+.stat{position:relative;height:101px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.stat+.stat::before{content:"";position:absolute;left:0;top:15px;bottom:14px;width:1px;background:#d0d0b4}
+.stat small{font-size:12px;line-height:1.1;letter-spacing:.003em}
+.stat b{font:400 32px/.95 var(--serif);letter-spacing:-.02em;white-space:nowrap}
+.stat b span{font:400 16px/1.1 var(--sans);letter-spacing:-.02em;margin-left:4px}
+.jump{display:flex;justify-content:center;margin-top:109px;min-height:56px}
+#jump{display:inline-flex;align-items:center;gap:8px;height:56px;padding:2px 16px;border-radius:8px;background:#D0D0B4;color:#3C1518;font-size:16px;line-height:1.1;letter-spacing:-.02em;transition:background .2s,opacity .25s,transform .25s,box-shadow .25s}
+#jump:hover{background:#C4C4A6}#jump svg{transition:transform .2s}#jump:hover svg{transform:translateY(2px)}
+.jump.float #jump{position:fixed;left:50%;bottom:24px;z-index:40;transform:translateX(-50%);box-shadow:0 8px 24px rgba(60,21,24,.14);animation:jin .25s ease-out}
+.jump.float.gone #jump{opacity:0;transform:translate(-50%,16px);pointer-events:none}
+html.cooking .jump.float #jump{display:none}
+@keyframes jin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translateX(-50%)}}
+@media (max-width:640px){.jump.float #jump{bottom:16px}}
+.sec{margin-top:160px;scroll-margin-top:48px}
+.sh{font:400 clamp(44px,4.45vw,64px)/1 var(--serif);letter-spacing:-.01em;margin:0;color:var(--burg)}
+.sh.ink{color:var(--ink)}
+.after{margin-top:53px}
+.ct{font:400 32px/.95 var(--serif);letter-spacing:-.02em;margin:0}
+.cs{font:400 24px/1.1 var(--sans);letter-spacing:-.02em;margin:0}
+.cd{font-size:16px;line-height:1.4;margin:16px 0 0}
+</style>
+<div class="rp" id="recipe">
+<div class="wrap">
+  <header class="r-nav">
+    <img class="logo" src="assets/logo.svg" alt="Eat to Glow">
+    <nav class="r-links" aria-label="Main"><a href="#recipe">Dashboard</a><a href="#recipe">My Health Pillar</a><a href="#recipe" aria-current="page">Recipes</a><a href="#recipe">Classes</a><a href="#recipe">Learn</a></nav>
+    <div class="r-me"><button aria-label="Account menu"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g><path d="M10 15L20 25M30 15L25 20" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4D1B1E"/></g></svg></button><img src="assets/avatar.jpg" alt="Your profile"></div>
+  </header>
+
+  <section class="hero g12">
+    <div class="hero-l">
+      <p class="crumb"><span>Recipes / Cooking for Your Heart / </span>Shakshuka</p>
+      <span class="tag">Cook for your heart</span>
+      <h1>Shakshuka</h1>
+      <p class="lede">My plant-based take on shakshuka swaps the eggs for creamy butter beans, simmered in a smoky tomato and pepper sauce, then finished with tender bok choy, a lemony tahini drizzle and cool yogurt. One pan, weeknight easy.</p>
+      <div class="stats">
+        <div class="stat"><small>Total time</small><b>35<span>min</span></b></div>
+        <div class="stat"><small>Serves</small><b id="servesStat">4<span>adults</span></b></div>
+        <div class="stat"><small>Calories</small><b>310<span>kcal</span></b></div>
+        <div class="stat"><small>Fiber</small><b>10<span>g</span></b></div>
+      </div>
+      <div class="acts">
+        <button class="rbtn" id="save" aria-pressed="false"><i><svg width="29" height="29" viewBox="0 0 29 29" fill="none" aria-hidden="true"><g><path d="M20.3742 3.59375C21.0099 3.59375 21.6196 3.84629 22.0691 4.29582C22.5187 4.74534 22.7712 5.35503 22.7712 5.99075V23.9683C22.7711 24.1782 22.716 24.3843 22.6112 24.5662C22.5064 24.7481 22.3557 24.8992 22.1742 25.0045C21.9927 25.1099 21.7866 25.1657 21.5768 25.1664C21.3669 25.1671 21.1605 25.1127 20.9783 25.0086L15.5706 21.9188C15.2085 21.712 14.7987 21.6032 14.3817 21.6032C13.9647 21.6032 13.5549 21.712 13.1928 21.9188L7.78515 25.0086C7.6029 25.1127 7.39652 25.1671 7.18664 25.1664C6.97676 25.1657 6.77075 25.1099 6.58921 25.0045C6.40768 24.8992 6.25698 24.7481 6.15221 24.5662C6.04744 24.3843 5.99226 24.1782 5.99219 23.9683V5.99075C5.99219 5.35503 6.24473 4.74534 6.69425 4.29582C7.14378 3.84629 7.75347 3.59375 8.38919 3.59375H20.3742Z" stroke-width="1.79775" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/></g></svg></i><span class="lbl"><span class="a">Save</span><span class="b" aria-hidden="true">Saved</span></span></button>
+        <button class="rbtn" id="plan" aria-pressed="false"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M16 5H3M16 12H3M11 19H3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/><path d="M15 18L17 20L21 16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/></g></svg></i><span class="lbl"><span class="a">Add to meal plan</span><span class="b" aria-hidden="true">Added to meal plan</span></span></button>
+      </div>
+    </div>
+    <div class="hero-p">
+      <img src="assets/hero-dish.jpg" alt="A pan of shakshuka with butter beans, bok choy, tahini and yogurt, with lemons and a red chili">
+    </div>
+  </section>
+
+  <div class="jump"><button id="jump"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M12 5V19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/><path d="M19 12L12 19L5 12" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/></g></svg>Jump to recipe</button></div>
+
+<style>
+.why{margin-top:95px}
+.wc{position:relative;height:416px;border-radius:24px;background:var(--card);padding:16px 24px 24px;display:flex;flex-direction:column;overflow:hidden}
+.wc.a{grid-column:span 4}.wc.b{grid-column:span 8}
+.wc .no{font-size:12px;letter-spacing:0;margin:0 0 0 -8px}
+.wc .tx{margin-top:auto;max-width:325px}
+.wc .ct{font-size:32px;line-height:.95}
+.wc .pic{position:absolute;top:8px;right:8px;bottom:8px;width:400px;border-radius:16px;overflow:hidden;background:#fff}
+.wc .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+</style>
+  <section class="why" aria-labelledby="whyh">
+    <h2 class="sh" id="whyh">Why this recipe</h2>
+    <div class="g12 after" style="row-gap:16px">
+      <article class="wc a"><p class="no">01</p><div class="tx"><h3 class="ct">Fiber for a healthy heart</h3><p class="cd">Butter beans and vegetables give each serving about 10 g of fiber. Soluble fiber helps lower LDL cholesterol and keeps you full for longer.</p></div></article>
+      <article class="wc b"><p class="no">02</p><div class="tx"><h3 class="ct">Greens for iron</h3><p class="cd">Bok choy and beans add plant iron, and the vitamin C in red pepper and lemon helps your body absorb it.</p></div><div class="pic"><img src="assets/why-greens.jpg" alt="Dark leafy greens with pale green stems"></div></article>
+    </div>
+  </section>
+
+<style>
+.pc{grid-column:span 6;border-radius:24px;background:var(--card);padding:clamp(32px,5vh,56px) 24px;display:flex;flex-direction:column;height:clamp(560px,calc(100vh - 96px),872px);overflow:hidden}
+.pc .cd{line-height:1.4}
+.pc>.ct{line-height:1.1}
+.srow{margin-top:clamp(24px,4.4vh,49px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.srow .l{display:flex;align-items:center;gap:24px}
+.srow label{font:400 18px/1.2 var(--sans);letter-spacing:-.02em}
+.step-n{display:flex;align-items:center;gap:4px;padding:4px;height:50px;border-radius:999px;background:rgba(77,27,30,.06);border:1px solid rgba(77,27,30,.14)}
+.step-n button{width:40px;height:40px;border-radius:50%;background:var(--burg);display:grid;place-items:center;overflow:hidden;transition:opacity .2s}
+.step-n button:disabled{opacity:.35;cursor:default}
+.step-n output{width:52px;text-align:center;font:400 24px/.88 var(--serif);letter-spacing:-.04em}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(77,27,30,.06);border:1px solid rgba(77,27,30,.14)}
+.seg button{width:80px;height:39px;border-radius:999px;font-size:16px;line-height:1.2;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--burg);color:var(--card)}
+.ilist{list-style:none;margin:clamp(16px,3vh,32px) 0 0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(77,27,30,.25) transparent;margin-right:-12px;padding-right:12px;overscroll-behavior:contain}
+.ilist,.czw{--ft:0px;--fb:0px;-webkit-mask:linear-gradient(rgba(0,0,0,var(--fa,1)) 0,#000 var(--ft),#000 calc(100% - var(--fb)),rgba(0,0,0,var(--fz,1)) 100%);mask:linear-gradient(rgba(0,0,0,var(--fa,1)) 0,#000 var(--ft),#000 calc(100% - var(--fb)),rgba(0,0,0,var(--fz,1)) 100%)}
+.fadeb{--fb:64px;--fz:.18}.fadet{--ft:32px;--fa:.15}
+.czw.fadeb{--fb:0px;--fz:1}
+.czw{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(77,27,30,.25) transparent;margin-right:-12px;padding-right:12px}
+.irow{width:100%;display:flex;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid var(--sage);color:var(--brown);text-align:left}
+.ilist li:last-child .irow{border-bottom:0}
+.irow .n{flex:1;font-size:19px;letter-spacing:0;line-height:1.2;transition:opacity .2s}
+.irow .q{font-size:16px;letter-spacing:0;opacity:.6;white-space:nowrap}
+.irow svg{flex:none}
+.irow[aria-checked=true] .n{color:var(--burg)}
+.gbox{flex:none;margin-top:clamp(16px,3vh,24px);padding:16px;border-radius:16px;background:rgba(77,27,30,.04);border:1px solid rgba(77,27,30,.12)}
+.gq{margin:0 0 12px;font:500 24px/1.1 var(--sans);text-wrap:balance;letter-spacing:-.02em;color:var(--ink)}
+.gact{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px}
+.gact .tlink{height:auto;padding-top:0;padding-bottom:0;line-height:1.1}
+.tbtn{display:inline-flex;align-items:center;gap:16px;white-space:nowrap;height:56px;padding:2px 16px;border-radius:8px;background:var(--btn);color:var(--burg);font-size:16px;line-height:1.1;letter-spacing:-.02em;transition:background .2s}
+.tbtn:hover{background:var(--btn2)}
+.tlink{display:inline-flex;align-items:center;height:56px;padding:0 8px;font-size:16px;line-height:1.1;letter-spacing:-.02em;color:var(--burg);white-space:nowrap;text-decoration:underline transparent;text-underline-offset:4px;text-decoration-thickness:1px;transition:text-decoration-color .15s}
+.tlink:hover,.tlink:focus-visible{text-decoration-color:currentColor}
+.gact .tlink:first-child{padding-left:0}
+.czh{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.czh .tlink{height:auto;padding:0;flex:none;font-size:14px;opacity:.8;text-decoration-color:rgba(77,27,30,.35)}.czh .tlink:hover,.czh .tlink:focus-visible{opacity:1;text-decoration-color:currentColor}.czh .tlink[hidden]{display:none}
+.gact #grocery{margin-left:auto}
+/* grocery box: prompt and its two links stacked on the left, button on the right, all in one compact band */
+.gbox{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:16px;row-gap:12px;align-items:center;padding:14px 14px 14px 20px}
+.gact{display:contents}
+.gbox .gq{grid-column:1/4;grid-row:1;align-self:end;margin:0;font:500 18px/1.2 var(--sans);letter-spacing:-.01em;text-wrap:pretty}
+.gbox #gall{grid-column:1;grid-row:2}.gbox #greset{grid-column:2;grid-row:2}
+.gbox #gall,.gbox #greset{align-self:start;font-size:14px;opacity:.8;text-decoration-color:rgba(77,27,30,.35)}
+.gbox #gall:hover,.gbox #greset:hover,.gbox #gall:focus-visible,.gbox #greset:focus-visible{opacity:1;text-decoration-color:currentColor}
+.gact #grocery{grid-column:4;grid-row:1/3;margin-left:0}
+@media(max-width:640px){.gbox{padding:16px}.gact #grocery{grid-column:1/-1;grid-row:3;width:100%;margin-top:10px}}
+.pc.cz{gap:0}
+.cz .blk{margin-top:clamp(32px,5vh,68px)}
+.cz .blk+.blk{margin-top:clamp(32px,5vh,64px)}
+.cz .lab{font-size:12px;letter-spacing:0;text-transform:uppercase;color:var(--ink);margin:32px 0 8px}
+.cz .lab+.chips{margin-top:8px}
+.cz .chips+.lab{margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:45px;padding:0 24px;border-radius:999px;background:rgba(77,27,30,.06);border:1px solid rgba(77,27,30,.14);font-size:16px;line-height:1.2;transition:background .2s,color .2s}
+.opt[aria-checked=true]{background:var(--burg);border-color:var(--burg);color:var(--card)}
+.opt:hover:not([aria-checked=true]){background:rgba(77,27,30,.1)}
+.czp{margin-top:48px;padding:20px;border-radius:16px;background:rgba(77,27,30,.05);border:1px solid rgba(77,27,30,.14);animation:mini .35s cubic-bezier(.2,.8,.2,1)}
+.czp[hidden],.czs[hidden]{display:none}
+.opt .og{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-left:8px}
+.rem{display:flex;align-items:center;gap:12px;margin-top:0;font-size:16px;line-height:1.2;cursor:pointer;user-select:none}
+.rem input{position:absolute;opacity:0;width:1px;height:1px}
+.rem .box{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid rgba(77,27,30,.45);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.rem input:checked+.box{background:var(--burg);border-color:var(--burg)}
+.rem input:checked+.box::after{content:"";width:10px;height:5px;border:2px solid var(--card);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.rem input:focus-visible+.box{outline:2px solid var(--orange);outline-offset:3px}
+.czb{display:flex;gap:8px;margin-top:16px}.czb .czc,.czb .czr{flex:1}
+.czc,.czr{height:56px;padding:0 24px;border-radius:8px;font-size:16px;line-height:1.2;transition:background .2s}
+.czc{background:var(--burg);color:var(--card)}
+.czr{border:1px solid rgba(77,27,30,.3)}
+.czr:hover{background:rgba(77,27,30,.06)}
+.czs{margin:48px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;letter-spacing:0;color:var(--ink)}
+.czs button{text-decoration:underline transparent;text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .15s}
+.czs button:hover,.czs button:focus-visible{text-decoration-color:currentColor}
+</style>
+  <section class="sec" id="prep" aria-labelledby="preph">
+    <h2 class="sh" id="preph">Preparation</h2>
+    <div class="g12 after" style="row-gap:16px">
+      <article class="pc">
+        <h3 class="ct">Ingredients</h3>
+        <p class="cd" style="max-width:325px">Pantry staples and a few fresh vegetables, all in one pan.</p>
+        <div class="srow">
+          <div class="l"><label id="servl">Servings</label>
+            <div class="step-n" role="group" aria-labelledby="servl">
+              <button id="sminus" aria-label="Fewer servings"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g><path d="M27.7803 20L12.2247 20" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#F6FCEB"/></g></svg></button>
+              <output id="serv" aria-live="polite">4</output>
+              <button id="splus" aria-label="More servings"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g><path d="M12.2217 20H20.0003M27.7772 20H24.667" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#F6FCEB"/><path d="M19.999 12.2266V27.7821" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#F6FCEB"/></g></svg></button>
+            </div>
+          </div>
+          <div class="seg" role="group" aria-label="Units"><button id="uUS" aria-pressed="true">US</button><button id="uMet" aria-pressed="false">Metric</button></div>
+        </div>
+        <ul class="ilist" id="ilist"></ul>
+        <div class="gbox" role="group" aria-labelledby="gq">
+          <p class="gq" id="gq">Select the items you’re missing</p>
+          <div class="gact">
+            <button class="tlink" id="gall">Select all</button>
+            <button class="tlink" id="greset">Reset</button>
+          
+            <button class="rbtn" id="grocery" aria-pressed="false"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M16 5H22M19 2V8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/><path d="M2.0498 2.05176L3.1488 2.02376C3.38624 2.01777 3.61805 2.09649 3.80274 2.24582C3.98743 2.39514 4.11294 2.60533 4.1568 2.83876L6.8468 17.1858C6.88973 17.4151 7.01149 17.6222 7.19101 17.7712C7.37053 17.9202 7.5965 18.0018 7.8298 18.0018H17.9998M4.56445 5H12.0005M6.25 14.0016H18.962C19.4242 14.0103 19.8751 13.8587 20.2381 13.5725C20.6011 13.2862 20.8537 12.8831 20.953 12.4316L21.125 11.3906" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/><path d="M20 20C20 21.1046 19.1046 22 18 22C16.8954 22 16 21.1046 16 20C16 18.8954 16.8954 18 18 18C19.1046 18 20 18.8954 20 20ZM10 20C10 21.1046 9.10457 22 8 22C6.89543 22 6 21.1046 6 20C6 18.8954 6.89543 18 8 18C9.10457 18 10 18.8954 10 20Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/></g></svg></i><span class="lbl"><span class="a">Add to grocery list</span><span class="b" aria-hidden="true">Added to grocery list</span></span></button>
+          </div>
+        </div>
+      </article>
+      <article class="pc cz">
+        <div class="czh"><h3 class="ct">Customize this recipe</h3><button class="tlink" id="czs2" hidden>Reset to original</button></div>
+        <p class="cd">Swap the topping or greens, or add a protein to make it your own.</p>
+        <div class="czw" id="czw">
+        <div class="blk">
+          <h4 class="cs">Ingredient swaps</h4>
+          <p class="lab" id="g1l">Yogurt topping</p>
+          <div class="chips" role="radiogroup" aria-labelledby="g1l" data-g="dressing" data-def="Plain yogurt"><button class="opt" role="radio">Plain yogurt</button><button class="opt" role="radio">Coconut yogurt</button></div>
+          <p class="lab" id="g2l">Seasonal greens</p>
+          <div class="chips" role="radiogroup" aria-labelledby="g2l" data-g="seasonal" data-def="Bok choy"><button class="opt" role="radio">Bok choy</button><button class="opt" role="radio">Spinach</button><button class="opt" role="radio">Kale</button></div>
+        </div>
+        <div class="blk">
+          <h4 class="cs">Optional protein add-ons</h4>
+          <p class="lab" id="g3l">Vegan options</p>
+          <div class="chips" role="group" aria-labelledby="g3l" data-g="protein" data-opt data-multi><button class="opt" role="checkbox">Chickpeas</button><button class="opt" role="checkbox">Tofu</button><button class="opt" role="checkbox">Extra beans</button></div>
+          <p class="lab" id="g4l">Non-vegan options</p>
+          <div class="chips" role="group" aria-labelledby="g4l" data-g="protein" data-opt data-multi><button class="opt" role="checkbox">Eggs</button><button class="opt" role="checkbox">Feta</button><button class="opt" role="checkbox">Chicken</button></div>
+        </div>
+        </div>
+      </article>
+    </div>
+
+<style>
+.nut{margin-top:69px;border-radius:24px;background:var(--olive);color:var(--cream);position:relative;overflow:hidden;isolation:isolate;padding:64px 40px 42px}
+.nut .print{position:absolute;pointer-events:none;z-index:-1;user-select:none}
+.nut .print.leaf{left:28.44%;bottom:0;width:256px}
+.nut .print.mush{left:73.13%;top:0;width:250px}
+.nut .cd{font-weight:400;line-height:1.2;letter-spacing:-.02em;margin-top:8px}
+.ntiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:29px}
+.nt{height:170px;border-radius:32px;background:rgba(208,208,180,.8);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:15px;color:var(--burg);display:flex;flex-direction:column;justify-content:space-between}
+.nt small{font-size:16px}
+.nt b{font:400 40px/.95 var(--serif);letter-spacing:-.02em}
+.nt b span{font:400 24px/1.1 var(--sans);letter-spacing:-.02em;margin-left:8px}
+</style>
+    <section class="nut" aria-labelledby="nuth">
+      <img class="print leaf" src="assets/print-leaf.png" alt="">
+      <img class="print mush" src="assets/print-mush.png" alt="">
+      <h3 class="ct" id="nuth">Nutrition facts</h3>
+      <p class="cd">Per serving — select a nutrient to see why it matters</p>
+      <div class="seg nseg" role="group" aria-label="Nutrition units"><button data-u="us" aria-pressed="true"><span>US</span></button><button data-u="metric" aria-pressed="false"><span>Metric</span></button></div>
+<style>
+/* nutrition (Figma 410:1180): six square cards on a staggered three-column grid; each one flips in place
+   to explain why that nutrient matters */
+.nut{padding:64px 40px 78px}
+.nut .print.leaf{left:28.44%;top:95px;bottom:auto}
+.nut .cd{opacity:.6;margin-top:8px;line-height:1.4}
+/* units toggle (716:9871) */
+.seg.nseg{position:absolute;top:64px;right:40px;z-index:2;gap:0;border-color:rgba(236,242,225,.3);
+  /* frosted backing so the labels stay readable over the mushroom print */
+  background:rgba(64,61,6,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.seg.nseg button{width:auto;height:41px;padding:0 20px;color:var(--cream);opacity:.6;transition:background .2s,color .2s,opacity .2s}
+.seg.nseg button:hover{opacity:.85}
+.seg.nseg button[aria-pressed=true]{background:var(--cream);color:var(--olive);opacity:1}
+.seg.nseg button[aria-pressed=true] span{opacity:.6}
+.nfg{--gap:24px;--k:1;display:grid;gap:var(--gap);justify-content:center;margin:56px 0 0;
+  /* Figma 718:22185: two rows of four that always span the panel's width */
+  grid-template-columns:repeat(4,minmax(0,1fr))}
+/* square like the frame, but never so tall that both rows stop fitting in the window with the heading
+   (the 290px is the panel's own top padding, heading and bottom padding); on short windows the cards get a little wider than tall */
+.nf{position:relative;aspect-ratio:1;max-height:max(200px,calc((100svh - 290px - var(--gap)) / 2));border-radius:24px;border:1.87px solid rgba(243,235,173,.3);background:rgba(208,208,180,.8);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:calc(26px * var(--k));display:flex;flex-direction:column;justify-content:space-between;
+  text-align:left;color:var(--ink);cursor:pointer;transition:background .25s,translate .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.nf:hover{background:rgba(214,214,188,.88);translate:0 -4px;box-shadow:0 14px 34px rgba(20,18,0,.22)}
+.nf:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
+/* type is sized for a 283px card (the Figma frame) and scales with the card */
+.nf h4{margin:0;font:400 max(18px,calc(28px * var(--k)))/1.1 var(--sans);letter-spacing:-.02em;color:var(--burg)}
+.nf .amt{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.nf .amt b{font:400 max(40px,calc(56px * var(--k)))/.9 var(--serif);letter-spacing:-.02em}
+.nf .amt span{font:400 max(15px,calc(22px * var(--k)))/1.1 var(--sans);letter-spacing:-.02em}
+.nf .why{margin:0;font-size:max(13px,calc(16.5px * var(--k)));line-height:1.25;letter-spacing:-.01em}
+.nf .back{display:none}
+.nf.flipped .front{display:none}.nf.flipped .back{display:block}
+/* the staggered places: second slot of the first row and third slot of the second row stay empty */
+.nf:nth-child(1){grid-area:1/1}.nf:nth-child(2){grid-area:1/3}.nf:nth-child(3){grid-area:1/4}
+.nf:nth-child(4){grid-area:2/1}.nf:nth-child(5){grid-area:2/2}.nf:nth-child(6){grid-area:2/4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the script sets each card's height (--ch): its own width, or less on short windows, so the width always fills the row */
+.nfg.sized .nf{aspect-ratio:auto;max-height:none;height:var(--ch)}
+/* once four across gets too small for the notes: two columns in order, then one */
+@media(max-width:1000px){
+  .nfg{--k:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+  .nf:nth-child(n){grid-area:auto}
+  .nf,.nfg.sized .nf{aspect-ratio:auto;max-height:none;height:auto;min-height:220px;border-radius:24px;padding:22px}
+  .nf .why{font-size:15px;line-height:1.3}
+  /* the leaf print is cropped flat at its stem, so it always sits on the panel's bottom edge where that edge is hidden */
+  .nut .print.leaf{top:auto;bottom:0;left:auto;right:-40px}
+}
+@media(max-width:640px){
+  .nut{padding:40px 20px 28px}
+  .seg.nseg{position:static;margin-top:18px;width:max-content}
+  .nfg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;margin-top:24px}
+  .nf{aspect-ratio:auto;min-height:220px;border-radius:24px;padding:20px;gap:16px}
+  .nf h4{font-size:22px}.nf .amt b{font-size:44px}.nf .amt span{font-size:17px}.nf .why{font-size:15px;line-height:1.3}
+}
+/* phones: one card per row, wide enough for the notes to read comfortably */
+@media(max-width:480px){
+  .nfg{grid-template-columns:minmax(0,1fr)}
+  .nf{min-height:176px}
+  .nf .why{max-width:none}
+}
+</style>
+      <div class="nfg" id="nfg"></div>
+    </section>
+  </section>
+
+<style>
+.rv{position:relative;aspect-ratio:1279/717;border-radius:24px}
+.rv-in{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:#2a2804;color:var(--cream)}
+.rv-in video{width:100%;height:100%;object-fit:cover;display:block}
+.rv-in .scr{position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(180deg,rgba(30,28,3,0),rgba(30,28,3,.7));pointer-events:none}
+.rv-ctl{position:absolute;left:24px;right:24px;bottom:24px;display:flex;align-items:center;gap:15px}
+.rv-b{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cream)}
+.rv-mute{position:absolute;top:24px;left:24px;background:rgba(77,27,30,.6);border:0}
+.rv-tr{position:relative;flex:1;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.rsegs{display:flex;align-items:center;gap:3px;width:100%;height:9px}
+.sg{position:relative;flex:1;height:3px;border-radius:2px;background:rgba(236,242,225,.3);overflow:hidden;transition:height .12s ease}
+.sg b,.sg em{position:absolute;inset:0 auto 0 0;width:0}
+.sg em{background:rgba(236,242,225,.4)}
+.sg b{background:var(--cream)}
+.rv-tr:hover .sg{height:5px}.rv-tr .sg.hov{height:8px}
+.rtip{position:absolute;bottom:28px;left:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .12s;z-index:3}
+.rv-tr.hv .rtip{opacity:1}
+.rtip img{width:176px;height:99px;object-fit:cover;border-radius:8px;border:2px solid var(--cream);box-shadow:0 8px 24px rgba(20,18,0,.35)}
+.rtip .tt{font-size:14px;letter-spacing:-.01em;line-height:1.2;color:var(--cream);background:rgba(30,28,3,.72);padding:4px 10px;border-radius:999px;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.rtip .tm{font-size:13px;letter-spacing:.06em;color:var(--cream);font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.rv.mini .rtip{display:none}
+.rv-t{flex:none;font-size:16px;letter-spacing:.08em;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-x{display:none;position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(30,28,3,.6);place-items:center}
+.rv-lbl{display:none;position:absolute;top:12px;left:12px;font-size:12px;letter-spacing:0;text-transform:uppercase;background:var(--orange);padding:4px 10px;border-radius:999px}
+.rv.mini{background:#2a2804 url(assets/poster_full.jpg) center/cover}
+.rv.mini::after{content:"Playing in mini-player";position:absolute;inset:0;display:grid;place-items:center;border-radius:24px;background:rgba(60,21,24,.62);color:var(--cream);font-size:16px;animation:pipfade .45s ease both}
+@keyframes pipfade{from{opacity:0}}
+.rv.mini .rv-in{position:fixed;inset:auto auto 24px 24px;width:min(384px,calc(100vw - 48px));height:auto;z-index:30;border-radius:14px;background:var(--ink);box-shadow:0 18px 44px rgba(60,21,24,.3);display:flex;flex-direction:column}
+@keyframes mini{from{opacity:0;transform:translateY(16px)}}
+.rv.mini .rv-in video{height:auto;aspect-ratio:384/216;flex:none}
+.rv.mini .scr,.rv.mini .rv-ctl,.rv.mini .rv-mute,.rv.mini .rv-x,.rv.mini .rv-lbl{display:none!important}
+.pip-cnt,.pip-prog,.pip-ctl{display:none}
+.rv.mini .pip-cnt{display:block;position:absolute;top:12px;left:12px;padding:5px 10px;border-radius:999px;background:rgba(60,21,24,.72);color:var(--cream);font:400 11px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase}
+.rv.mini .pip-prog{display:block;position:relative;height:3px;background:rgba(236,242,225,.2)}
+.pip-prog b{position:absolute;inset:0 auto 0 0;width:0;background:var(--orange)}
+.rv.mini .pip-ctl{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 14px}
+.pip-pp{flex:none;width:36px;height:36px;border-radius:50%;background:var(--cream);display:grid;place-items:center}
+.pip-tx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pip-tx small{font:400 11px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--cream);opacity:.65;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pip-tx b{font:400 18px/1.2 var(--serif);letter-spacing:-.01em;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pip-ic{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;margin:0 -4px;transition:background .2s}
+.pip-ic:hover{background:rgba(236,242,225,.12)}
+</style>
+  <section class="sec" id="video" aria-labelledby="chefh">
+    <h2 class="sh" id="chefh">Cook with Chef Bettina</h2>
+    <div class="rv after" id="rv">
+      <div class="rv-in">
+        <video id="rvid" src="assets/full.mp4" poster="assets/poster_full.jpg" playsinline muted preload="metadata"></video>
+        <div class="scr"></div>
+        <span class="rv-lbl" id="rvlbl">Step 01</span>
+        <button class="rv-b rv-mute" id="rmute" aria-label="Unmute"></button>
+        <span class="pip-cnt" id="pcnt">Step 1 of 4</span>
+        <div class="pip-prog"><b id="pprog"></b></div>
+        <div class="pip-ctl"><button class="pip-pp" id="ppp" aria-label="Pause video"></button><div class="pip-tx"><small id="pmeta">Step 01 · 0:00 / 0:12</small><b id="ptitle"></b></div>
+          <button class="pip-ic" id="pexp" aria-label="Expand video"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><g><path d="M12.5 2.5H17.5V7.5M17.4993 2.5L11.666 8.33333M2.5 17.5013L8.33333 11.668M7.5 17.5H2.5V12.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg></button>
+          <button class="pip-ic" id="rclose" aria-label="Close mini-player"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><g><path d="M15 5L5 15M5 5L9.75 9.75M15 15L11.75 11.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg></button></div>
+        <div class="rv-ctl">
+          <button class="rv-b" id="rplay" aria-label="Play video"></button>
+          <div class="rv-tr" id="rtrack" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="rsegs" id="rsegs"></div><div class="rtip" id="rtip" aria-hidden="true"><img alt=""><span class="tt"></span><span class="tm"></span></div></div>
+          <span class="rv-t" id="rtime">0:00 / 0:48</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.ihd{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.ihd .ct{font-size:32px;line-height:.95;letter-spacing:-.02em;color:var(--ink)}
+.ihd .cd{color:var(--ink);margin-top:16px}
+.cmb{flex:none;display:inline-flex;align-items:center;gap:16px;height:56px;padding:2px 20px 2px 2px;border-radius:8px;background:var(--orange);color:var(--cream);font-size:16px;line-height:1.2;margin-top:3px;transition:transform .2s,box-shadow .2s}
+.cmb i{width:52px;height:52px;border-radius:6px;background:rgba(236,242,225,.16);display:grid;place-items:center}
+.cmb:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(206,98,62,.35)}
+.steps{list-style:none;margin:31px -24px 0;padding:0;display:grid;grid-auto-rows:1fr;gap:8px}
+.stp{cursor:pointer;display:grid;align-items:center;grid-template-columns:324px minmax(0,1fr);column-gap:49px;padding:22px 24px;border-radius:24px;border:1px solid transparent;color:var(--ink);transition:background .3s,border-color .3s}
+.stp.on{background:var(--sage);border-color:var(--orange)}
+/* hover / keyboard focus: outline the whole step so it reads as clickable (the playing step keeps its orange outline) */
+@media (hover:hover){.stp:not(.on):hover{border-color:rgba(77,27,30,.4);background:rgba(208,208,180,.28)}}
+.stp:not(.on):focus-within{border-color:rgba(77,27,30,.4);background:rgba(208,208,180,.28)}
+.stp:focus-within .thumb:focus-visible{outline-offset:-3px}
+.thumb{position:relative;width:324px;height:215px;border-radius:16px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.pbadge{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(236,242,225,.94);display:grid;place-items:center;padding-left:4px;transition:transform .2s}
+.thumb:hover .pbadge{transform:scale(1.06)}
+.clen{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:5px;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(60,21,24,.78);color:var(--cream);font-size:12px;letter-spacing:0}
+.pov{position:absolute;inset:0;background:rgba(60,21,24,.62);color:var(--cream);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:14px;letter-spacing:-.01em}
+.stp.on .pov{display:flex}.stp.on .pbadge{display:none}
+.eqi path{transform-box:fill-box;transform-origin:50% 100%;animation:eqb 1s ease-in-out infinite}.eqi path:nth-child(2){animation-delay:-.35s}.eqi path:nth-child(3){animation-delay:-.7s}
+@keyframes eqb{50%{transform:scaleY(.55)}}
+.stp.paused .eqi path{animation-play-state:paused}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px}
+.eq i{width:4px;background:var(--cream);border-radius:2px;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:6px}50%{height:22px}}
+.stp.paused .eq i{animation-play-state:paused}
+.meta{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:0;text-transform:uppercase;margin:0;min-height:21px}
+.meta .dot{opacity:.4}
+.meta .mn{display:inline-flex;align-items:center;gap:5px}
+.np{display:none;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;background:var(--orange);color:var(--cream)}
+.stp.on .np{display:inline-flex}
+.stp h3{font:400 30px/1 var(--serif);letter-spacing:-.01em;margin:16px 0 0}
+.stp .sb{font-size:18px;line-height:1.4;margin:12px 0 0;max-width:820px}
+.ichips{display:flex;flex-wrap:nowrap;gap:10px;margin-top:18px;overflow:hidden}
+.ichip{flex:none}.ichip[hidden]{display:none}
+.ichip{height:31px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid rgba(60,21,24,.25);font-size:14px;letter-spacing:0;white-space:nowrap}
+.ichip.more{border-style:dashed}
+</style>
+  <section class="sec" id="instr" aria-labelledby="insth">
+    <div class="ihd">
+      <div><h2 class="ct" id="insth">Instructions</h2><p class="cd">Watch the full recipe, or select an instruction to play. Enter Cook Mode for guided cooking.</p></div>
+      <button class="cmb" id="openCook"><i><svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="#ECF2E1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.666 18.334V26.6673"/><path d="M23.334 18.334V26.6673"/><path d="M10.0008 21.083C10.0008 20.3213 9.4741 19.6763 8.7891 19.348C7.357 18.6638 6.21595 17.4912 5.57113 16.041C4.9263 14.5908 4.82001 12.9581 5.27136 11.4365C5.72272 9.91496 6.7021 8.60432 8.03341 7.74029C9.36471 6.87626 10.9606 6.51553 12.5341 6.72297C12.9599 6.7749 13.3919 6.71857 13.7901 6.55922C14.1884 6.39986 14.54 6.14262 14.8124 5.8113C15.4373 5.03717 16.2275 4.4127 17.1252 3.9837C18.0228 3.5547 19.0051 3.33203 19.9999 3.33203C20.9948 3.33203 21.9771 3.5547 22.8747 3.9837C23.7723 4.4127 24.5625 5.03717 25.1874 5.8113C25.4599 6.14262 25.8115 6.39986 26.2097 6.55922C26.608 6.71857 27.04 6.7749 27.4658 6.72297C29.0394 6.51495 30.6357 6.87528 31.9674 7.73914C33.2992 8.60299 34.279 9.91369 34.7306 11.4355C35.1822 12.9572 35.076 14.5902 34.4311 16.0407C33.7861 17.4911 32.6448 18.6639 31.2124 19.348C30.5274 19.6763 30.0008 20.3213 30.0008 21.0813V31.6663C30.0008 32.5504 29.6496 33.3982 29.0245 34.0233C28.3993 34.6484 27.5515 34.9996 26.6674 34.9996H13.3341C12.45 34.9996 11.6022 34.6484 10.9771 34.0233C10.352 33.3982 10.0008 32.5504 10.0008 31.6663V21.083Z"/><path d="M10 26.666H30"/></g></svg></i><span>Start cook mode</span></button>
+    </div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+<style>
+.mhd{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.lib{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:16px;line-height:1.1;letter-spacing:-.02em;color:var(--burg)}
+.lib svg{transition:transform .2s}.lib:hover svg{transform:translateX(3px)}
+.morec{display:grid;grid-template-columns:minmax(0,629fr) minmax(0,611fr);column-gap:40px}
+.mc{position:relative;border-radius:24px;background:var(--more);padding:24px;overflow:hidden;color:var(--ink);text-align:left;transition:transform .25s}
+.mc:hover{transform:translateY(-2px)}
+.mc.lg{height:443px;display:flex;flex-direction:column}
+.mc .dish{position:absolute;pointer-events:none}
+.mc.lg .dish{right:-183px;top:-16px;width:487px}
+.mc.lg .mt{width:50%}
+.mcs{display:flex;flex-direction:column;gap:24px}
+.mc.s1{min-height:224px}.mc.s2{min-height:195px}
+.mc.s1 .ptime,.mc.s2 .ptime{position:absolute;top:24px;left:24px}
+.mc.s1 .dish{left:-47px;top:-37px;width:321px}
+.mc.s2 .dish{left:-57px;top:-96px;width:342px;transform:rotate(180deg)}
+.ptime{position:relative;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 12px;border-radius:999px;background:rgba(30,28,3,.55);border:1px solid rgba(236,242,225,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--cream);font-size:12px;letter-spacing:0;text-transform:uppercase}
+.mc .mt{position:relative;width:283px;margin-top:auto}
+.mc.s1 .mt,.mc.s2 .mt{display:block;margin:0 0 0 328px;width:235px}
+.mc h3{font:400 24px/1.2 var(--sans);letter-spacing:-.01em;margin:0}
+.mc p{font-size:14px;letter-spacing:0;line-height:1.4;opacity:.7;margin:6px 0 0}
+.mnut{margin-top:24px;padding-top:14px;border-top:1px solid rgba(60,21,24,.2);display:flex;justify-content:space-between}
+.mnut div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mnut b{font:400 22px/1.4 var(--serif);letter-spacing:-.02em}
+.mnut b span{font-size:12px;opacity:.7;margin-left:1px}
+.mnut small{font-size:11px;letter-spacing:0;opacity:.6}
+.mc.s1 .mnut b,.mc.s2 .mnut b{font-size:16px}
+footer.rf{height:120px}
+@media(max-width:1100px){
+ .hero-l,.hero-p{grid-column:1/-1}.acts{padding-top:24px}
+ /* stacked: breadcrumb, then photo, then tag/title/description/actions */
+ .hero{display:flex;flex-direction:column}.hero-l{display:contents}
+ .hero .crumb{order:0}.hero-p{order:1;width:100%;margin-top:24px}.hero-l>*:not(.crumb){order:2}
+ .hero .tag{margin-top:32px}
+ .wc.a,.wc.b,.pc{grid-column:1/-1}.pc{height:auto}.ilist{flex:none;max-height:none;overflow:visible;margin-right:0;padding-right:0;-webkit-mask:none;mask:none}.czw{flex:none;overflow:visible;margin:0;padding:0}.wc .pic{width:45%}
+ .ntiles{grid-template-columns:repeat(4,minmax(0,1fr))}.nt{height:130px}
+ .stp{grid-template-columns:220px minmax(0,1fr);column-gap:28px}.thumb{width:220px;height:146px}
+ .morec{grid-template-columns:minmax(0,1fr);row-gap:24px}
+ .mc.lg .dish{right:-122px}
+ .mcs{flex-direction:row;gap:24px}
+ .mcs .mc{flex:1 1 0;min-height:0;padding:200px 0 0}
+ .mc.s1 .dish,.mc.s2 .dish{left:50%;top:-110px;width:310px;transform:translateX(-50%)}
+ .mc.s2 .dish{transform:translateX(-50%) rotate(180deg)}
+ .mc.s1 .mt,.mc.s2 .mt{margin:0;width:auto;padding:16px 24px 24px;flex:1;display:flex;flex-direction:column}
+ .mcs .mc{display:flex;flex-direction:column}.mcs .mc p{margin-bottom:24px}.mcs .mnut{margin-top:auto}
+ .r-links{display:none}.r-nav{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}.stat{height:auto;padding:14px 16px}.stat:nth-child(3)::before{display:none}.stat:nth-child(n+3){border-top:1px solid #d0d0b4}
+ .steps{margin-left:-12px;margin-right:-12px}.stp{grid-template-columns:minmax(0,1fr);padding:16px 12px}.thumb{width:100%;height:auto;aspect-ratio:324/215;margin-bottom:8px}
+ .gact #grocery{flex:1 1 100%;margin-left:0}
+ .srow{gap:12px}.srow .l{width:100%;justify-content:space-between}.srow .seg{width:100%}.srow .seg button{flex:1;width:auto}
+ .nut .print.mush{left:auto;right:-80px;top:-24px}.nut .print.leaf{left:auto;right:-40px}
+ .stp .sb{font-size:19px}.ntiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wc .pic{display:none}.mc.lg{height:auto;min-height:0;padding:180px 0 0}.mc.lg .dish{right:auto;left:50%;top:-120px;width:290px;transform:translateX(-50%)}.mc.lg .ptime{position:absolute;top:24px;left:24px}.mc.lg .mt{width:auto;margin:0;padding:16px 24px 24px}
+ .mcs{flex-direction:column}.mcs .mc{flex:none;padding-top:180px}.mc.s1 .dish,.mc.s2 .dish{top:-120px;width:290px}
+ .sec{margin-top:96px}
+}
+</style>
+<style>
+/* More from Cooking for Your Heart: hover reveal.
+   Mouse or trackpad only: on touch screens (hover:none) every card stays fully shown, as before.
+   Nutrition animates in on every card at every width. The bowl rolls only while the large card is bigger than the
+   others (641px and up); at 640px and below all three cards match, so the bowl stays put. */
+@media (hover:hover){
+ .mc{--spring:cubic-bezier(.34,1.45,.64,1);--roll:cubic-bezier(.55,.05,.25,1.04)}
+ @supports (transition-timing-function:linear(0,1)){.mc{--spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 19.4%,1.067,1.099 24.3%,1.108 26%,1.103 27.9%,1.073 32.1%,.985 41.1%,.97 45.4%,.974 50.3%,1.002 62.2%,1.004 69.7%,1)}}
+ /* nutrition: divider draws left to right, values rise from the bottom one after another with a light spring */
+ .mnut{position:relative;border-top:0;overflow:hidden}
+ .mnut::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(60,21,24,.2);transform:scaleX(0);transform-origin:left;transition:transform .22s ease-in}
+ .mnut div{transform:translateY(130%);opacity:0;transition:transform .22s ease-in,opacity .16s ease-in}
+ .mnut div:nth-child(2){--i:1}.mnut div:nth-child(3){--i:2}.mnut div:nth-child(4){--i:3}.mnut div:nth-child(5){--i:4}.mnut div:nth-child(6){--i:5}
+ .mc:is(:hover,:focus-visible) .mnut::before{transform:scaleX(1);transition:transform .6s cubic-bezier(.2,.8,.2,1) .1s}
+ .mc:is(:hover,:focus-visible) .mnut div{transform:none;opacity:1;transition:transform .8s var(--spring),opacity .3s ease-out;transition-delay:calc(.18s + var(--i,0) * .07s)}
+}
+/* cards with a fixed height: nutrition takes no room until hover, so the title rises to make space.
+   Elsewhere (stacked cards that size to their content) the room is kept, so nothing on the page shifts. */
+@media (hover:hover) and (min-width:1101px){
+ .mcs .mc{display:flex;align-items:flex-end}
+ .mc .mnut{margin-top:0;padding-top:0;max-height:0;transition:max-height .35s cubic-bezier(.4,0,.2,1) .06s,margin-top .35s cubic-bezier(.4,0,.2,1) .06s,padding-top .35s cubic-bezier(.4,0,.2,1) .06s}
+ .mc:is(:hover,:focus-visible) .mnut{max-height:96px;margin-top:24px;padding-top:14px;transition-duration:.45s;transition-delay:0s}
+}
+@media (hover:hover) and (min-width:641px) and (max-width:1100px){
+ .mc.lg .mnut{margin-top:0;padding-top:0;max-height:0;transition:max-height .35s cubic-bezier(.4,0,.2,1) .06s,margin-top .35s cubic-bezier(.4,0,.2,1) .06s,padding-top .35s cubic-bezier(.4,0,.2,1) .06s}
+ .mc.lg:is(:hover,:focus-visible) .mnut{max-height:96px;margin-top:24px;padding-top:14px;transition-duration:.45s;transition-delay:0s}
+}
+/* large card while it is bigger than the others: full bowl in the right two thirds, rolls to the edge and grows on hover */
+@media (hover:hover) and (min-width:641px){
+ .mc.lg{container-type:inline-size}
+ .mc.lg .dish{translate:calc(-33.333cqw + 44px) 4px;rotate:-40deg;scale:.76;transition:translate .95s var(--roll),rotate .95s var(--roll),scale .95s var(--roll)}
+ .mc.lg:is(:hover,:focus-visible) .dish{translate:0 0;rotate:0deg;scale:1}
+ .mc.lg .mt{width:283px}
+ .mc.lg .mt h3,.mc.lg .mt p{max-width:calc(33.333cqw - 8px)}
+}
+@media (hover:hover) and (min-width:641px) and (max-width:1100px){
+ .mc.lg .dish{translate:-84px 0;rotate:-24deg;scale:.68}
+}
+/* tablet: shorter full-width large card with its bowl centred vertically; small cards leave clear room under the bowl */
+@media (min-width:641px) and (max-width:1100px){
+ .mc.lg{height:360px}
+ .mc.lg .dish{top:calc(50% - 236px)}
+ .mcs .mc{padding-top:224px}
+ .mc.s2 .dish{top:-120px}
+}
+@media (max-width:640px){
+ .mcs .mc{padding-top:200px}
+}
+/* stacked cards with a mouse: a larger bowl sits low at rest, then rises on hover until half of it peeks out */
+@media (hover:hover) and (min-width:641px) and (max-width:1100px){
+ .mcs .mc .dish{width:360px;transition:top .45s cubic-bezier(.4,0,.2,1) .12s}
+ .mc.s1 .dish{top:-63px}.mc.s2 .dish{top:-83px}
+ .mc.s1:is(:hover,:focus-visible) .dish{top:-179px;transition:top .6s cubic-bezier(.2,.8,.2,1) 0s}
+ .mc.s2:is(:hover,:focus-visible) .dish{top:-189px;transition:top .6s cubic-bezier(.2,.8,.2,1) 0s}
+ /* order on hover: bowl rises, then title and description, then nutrition */
+ .mcs .mc:is(:hover,:focus-visible) .mnut::before{transition-delay:.2s}
+ .mcs .mc:is(:hover,:focus-visible) .mnut div{transition-delay:calc(.25s + var(--i,0) * .07s)}
+}
+@media (hover:hover) and (max-width:640px){
+ .mc .dish{transition:top .45s cubic-bezier(.4,0,.2,1) .12s}
+ .mc.lg .dish,.mc.s1 .dish,.mc.s2 .dish{width:340px}
+ .mc.lg .dish{top:-69px}.mc.s1 .dish{top:-67px}.mc.s2 .dish{top:-86px}
+ .mc.lg:is(:hover,:focus-visible) .dish{top:-165px;transition:top .6s cubic-bezier(.2,.8,.2,1) 0s}
+ .mc.s1:is(:hover,:focus-visible) .dish{top:-169px;transition:top .6s cubic-bezier(.2,.8,.2,1) 0s}
+ .mc.s2:is(:hover,:focus-visible) .dish{top:-178px;transition:top .6s cubic-bezier(.2,.8,.2,1) 0s}
+ /* order on hover: bowl rises, then title and description, then nutrition */
+ .mc.lg:is(:hover,:focus-visible) .mnut::before,.mcs .mc:is(:hover,:focus-visible) .mnut::before{transition-delay:.2s}
+ .mc.lg:is(:hover,:focus-visible) .mnut div,.mcs .mc:is(:hover,:focus-visible) .mnut div{transition-delay:calc(.25s + var(--i,0) * .07s)}
+}
+/* stacked cards keep the nutrition room, so text rests at the bottom (moved down by --nh, set in the script below)
+   and slides up on hover as the values rise in */
+@media (hover:hover) and (max-width:1100px){
+ .mc.s1 .mt,.mc.s2 .mt{justify-content:flex-end}
+ .mcs .mnut{margin-top:0}
+ .mcs .mt :is(h3,p){translate:0 var(--nh,0px);transition:translate .45s cubic-bezier(.4,0,.2,1) .12s}
+ .mcs .mc:is(:hover,:focus-visible) .mt :is(h3,p){translate:0 0;transition-delay:.05s}
+}
+@media (hover:hover) and (max-width:640px){
+ .mc.lg .mt :is(h3,p){translate:0 var(--nh,0px);transition:translate .45s cubic-bezier(.4,0,.2,1) .12s}
+ .mc.lg:is(:hover,:focus-visible) .mt :is(h3,p){translate:0 0;transition-delay:.05s}
+}
+</style>
+  <section class="sec" aria-labelledby="moreh" style="margin-top:161px">
+    <div class="mhd"><h2 class="sh ink" id="moreh">More from Cooking for Your Heart</h2>
+      <a class="lib" href="#recipe" id="lib">Full recipe library<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g filter="url(#tex)"><path d="M5 12H19" stroke="#3C1518" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 5L19 12L12 19" stroke="#3C1518" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><defs><filter id="tex" x="-1" y="-1" width="26" height="26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0714" numOctaves="3" seed="4249"/><feDisplacementMap in="SourceGraphic" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg></a></div>
+    <div class="morec after">
+      <button class="mc lg" data-name="Green and Gold Minestrone">
+        <img class="dish" src="assets/minestrone.webp" alt="">
+        <span class="ptime"><svg width="14" height="14" viewBox="0 0 15 15" fill="none" aria-hidden="true"><g><path d="M7.36426 3.86328V7.36328L9.48992 8.42611" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/><path d="M13.151 8.10337C13.3051 6.89628 13.0778 5.67121 12.501 4.5997C11.9243 3.52818 11.0268 2.66388 9.93437 2.1278C8.84193 1.59171 7.60918 1.4107 6.40874 1.6101C5.2083 1.8095 4.10027 2.37933 3.2398 3.2398C2.37933 4.10027 1.8095 5.2083 1.6101 6.40874C1.4107 7.60918 1.59171 8.84193 2.1278 9.93437C2.66388 11.0268 3.52818 11.9243 4.5997 12.501C5.67121 13.0778 6.89628 13.3051 8.10337 13.151" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg>35 min</span>
+        <span class="mt"><h3>Green and Gold Minestrone</h3><p>Tender vegetables in a rich broth.</p>
+          <span class="mnut"><div><b>290</b><small>kcal</small></div><div><b>12<span>g</span></b><small>protein</small></div><div><b>72<span>g</span></b><small>carbs</small></div><div><b>8<span>g</span></b><small>fiber</small></div><div><b>17<span>g</span></b><small>total fat</small></div><div><b>510<span>mg</span></b><small>sodium</small></div></span></span>
+      </button>
+      <div class="mcs">
+        <button class="mc s1" data-name="Berry Almond Overnight Oats">
+          <img class="dish" src="assets/oats.webp" alt="">
+          <span class="ptime"><svg width="14" height="14" viewBox="0 0 15 15" fill="none" aria-hidden="true"><g><path d="M7.36426 3.86328V7.36328L9.48992 8.42611" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/><path d="M13.151 8.10337C13.3051 6.89628 13.0778 5.67121 12.501 4.5997C11.9243 3.52818 11.0268 2.66388 9.93437 2.1278C8.84193 1.59171 7.60918 1.4107 6.40874 1.6101C5.2083 1.8095 4.10027 2.37933 3.2398 3.2398C2.37933 4.10027 1.8095 5.2083 1.6101 6.40874C1.4107 7.60918 1.59171 8.84193 2.1278 9.93437C2.66388 11.0268 3.52818 11.9243 4.5997 12.501C5.67121 13.0778 6.89628 13.3051 8.10337 13.151" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg>10 min</span>
+          <span class="mt"><h3>Berry Almond Overnight Oats</h3><p>Creamy oats, rasperries, and almond butter.</p>
+            <span class="mnut"><div><b>340</b><small>kcal</small></div><div><b>13<span>g</span></b><small>protein</small></div><div><b>48<span>g</span></b><small>carbs</small></div><div><b>9<span>g</span></b><small>fiber</small></div><div><b>12<span>g</span></b><small>total fat</small></div><div><b>95<span>mg</span></b><small>sodium</small></div></span></span>
+        </button>
+        <button class="mc s2" data-name="Spiced Red Lentil Dal">
+          <img class="dish" src="assets/dal.webp" alt="">
+          <span class="ptime"><svg width="14" height="14" viewBox="0 0 15 15" fill="none" aria-hidden="true"><g><path d="M7.36426 3.86328V7.36328L9.48992 8.42611" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/><path d="M13.151 8.10337C13.3051 6.89628 13.0778 5.67121 12.501 4.5997C11.9243 3.52818 11.0268 2.66388 9.93437 2.1278C8.84193 1.59171 7.60918 1.4107 6.40874 1.6101C5.2083 1.8095 4.10027 2.37933 3.2398 3.2398C2.37933 4.10027 1.8095 5.2083 1.6101 6.40874C1.4107 7.60918 1.59171 8.84193 2.1278 9.93437C2.66388 11.0268 3.52818 11.9243 4.5997 12.501C5.67121 13.0778 6.89628 13.3051 8.10337 13.151" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg>30 min</span>
+          <span class="mt"><h3>Spiced Red Lentil Dal</h3><p>Warming lentils with yogurt and toasted seeds.</p>
+            <span class="mnut"><div><b>420</b><small>kcal</small></div><div><b>21<span>g</span></b><small>protein</small></div><div><b>58<span>g</span></b><small>carbs</small></div><div><b>14<span>g</span></b><small>fiber</small></div><div><b>11<span>g</span></b><small>total fat</small></div><div><b>480<span>mg</span></b><small>sodium</small></div></span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+<style>
+/* hero stats: first stat lines up with the paragraph above; on tablet (photo on top) the stats sit to the right of the text as a 2x2 grid */
+.stat:first-child{padding-left:0}
+@media(max-width:1100px){.stats .stat:nth-child(odd){padding-left:0}}
+@media(min-width:641px) and (max-width:1100px){
+ .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);column-gap:56px;align-items:start}
+ .hero .crumb{grid-column:1/-1;grid-row:1}
+ .hero-p{grid-column:1/-1;grid-row:2}
+ .hero .tag{grid-column:1;grid-row:3;justify-self:start}
+ .hero h1{grid-column:1;grid-row:4}
+ .hero .lede{grid-column:1;grid-row:5}
+ .hero .acts{grid-column:1/-1;grid-row:6}
+ .hero .stats{grid-column:2;grid-row:3/6;align-self:end;margin-top:32px;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero .stat{height:auto;padding:16px}
+ .hero .stat:nth-child(odd){padding-left:0}
+ .hero .stat:nth-child(3)::before{display:none}
+ .hero .stat:nth-child(n+3){border-top:1px solid #d0d0b4}
+}
+</style>
+<script>
+/* --nh: how far a stacked card's title and description move down to rest at the bottom (the nutrition row's room) */
+(()=>{const cards=[...document.querySelectorAll('.mc')];
+  const set=()=>cards.forEach(c=>{const m=c.querySelector('.mnut'),p=c.querySelector('.mt p');if(!m||!p)return;
+    c.style.setProperty('--nh',Math.max(0,(m.offsetTop+m.offsetHeight)-(p.offsetTop+p.offsetHeight))+'px')});
+  set();addEventListener('resize',set);if(document.fonts)document.fonts.ready.then(set);
+  const box=document.querySelector('.morec');if(box&&window.ResizeObserver)new ResizeObserver(set).observe(box)})();
+</script>
+<script>
+/* nutrition cards: per serving (the recipe makes 4). Click a card and it turns over in place to show why that nutrient matters. */
+(()=>{
+  const NUT=[
+   {k:'cal',n:'Calories',v:280,u:'kcal',why:'Calories are the energy your body runs on. A serving is a light main, so add crusty bread or grains if you need more.'},
+   {k:'pro',n:'Protein',v:11,u:'g',why:'Protein builds and repairs muscle and keeps you full between meals. Here it comes from the butter beans, tahini and yogurt.'},
+   {k:'carb',n:'Carbs',v:28,u:'g',why:'Carbs are your body’s main fuel. With the fiber in beans and vegetables, they release their energy slowly and steadily.'},
+   {k:'fib',n:'Fiber',v:9,u:'g',why:'Fiber supports digestion and keeps you full, and soluble fiber helps lower LDL cholesterol. One serving gives about a third of your day.'},
+   {k:'fat',n:'Total Fat',v:14,u:'g',why:'Dietary fat gives your body energy and helps build cells. It also helps your body absorb vitamins A, D, E, and K.'},
+   {k:'na',n:'Sodium',v:430,u:'mg',why:'Too much sodium raises blood pressure. Rinsing the canned beans or using no-salt-added tomatoes brings this down.'}];
+  const grid=document.getElementById('nfg');if(!grid)return;
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  /* units: food labels give grams and milligrams in both systems; Metric shows energy in kJ */
+  let unit='us';
+  const disp=it=>it.u==='kcal'&&unit==='metric'?{v:(Math.round(it.v*4.184/10)*10).toLocaleString('en-US'),u:'kJ'}:{v:it.v.toLocaleString('en-US'),u:it.u};
+  const flipped=new Set();
+  function render(){grid.innerHTML=NUT.map(it=>{const d=disp(it),f=flipped.has(it.k);
+    return `<button class="nf${f?' flipped':''}" data-k="${it.k}" aria-pressed="${f}"><h4>${esc(it.n)}</h4>`+
+      `<span class="front amt"><b>${d.v}</b><span>${d.u}</span><span class="sr"> per serving. Show why it matters</span></span>`+
+      `<p class="back why">${esc(it.why)}</p></button>`}).join('')}
+  render();
+  /* --k: the card's size relative to the Figma card (283px), so its type and corners scale with it */
+  const scale=()=>{const c=grid.querySelector('.nf');if(!c)return;
+    if(innerWidth<=1000){grid.classList.remove('sized');grid.style.setProperty('--k',1);const lf=document.querySelector('.nut .print.leaf');if(lf)lf.removeAttribute('style');return}
+    const w=c.offsetWidth,h=Math.min(w,Math.max(200,(innerHeight-290-24)/2));
+    grid.style.setProperty('--ch',h+'px');grid.classList.add('sized');
+    grid.style.setProperty('--k',Math.min(1.2,Math.min(w,h)/283).toFixed(3));
+    /* the leaf print sits in the empty slot of the second row and runs off the panel's bottom edge, so its cropped stem never shows */
+    const lf=document.querySelector('.nut .print.leaf'),c5=grid.children[4],c6=grid.children[5];
+    if(lf&&c5&&c6){const box=lf.parentNode.getBoundingClientRect(),a=c5.getBoundingClientRect(),b=c6.getBoundingClientRect(),lw=Math.min(256,b.left-a.right);
+      Object.assign(lf.style,{width:lw+'px',left:((a.right+b.left)/2-box.left-lw/2)+'px',top:'auto',bottom:'0'})}};
+  if(window.ResizeObserver)new ResizeObserver(scale).observe(grid);addEventListener('resize',scale);scale();
+  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const busy=new WeakSet();
+  grid.addEventListener('click',e=>{const c=e.target.closest('.nf');if(!c||busy.has(c))return;busy.add(c);
+    const k=c.dataset.k,turn=()=>{const on=c.classList.toggle('flipped');c.setAttribute('aria-pressed',on);on?flipped.add(k):flipped.delete(k)};
+    if(reduce()||!c.animate){turn();busy.delete(c);return}
+    /* a card turns over: the first half rotates edge-on, the other side comes round in the second half */
+    const P='perspective(1400px) ';
+    c.animate([{transform:P+'rotateY(0deg)'},{transform:P+'rotateY(90deg)'}],{duration:210,easing:'cubic-bezier(.5,0,.75,0)'}).finished.then(()=>{
+      turn();
+      return c.animate([{transform:P+'rotateY(-90deg)'},{transform:P+'rotateY(0deg)'}],{duration:300,easing:'cubic-bezier(.2,.75,.25,1)'}).finished;
+    }).finally(()=>busy.delete(c))});
+  document.querySelectorAll('.nseg button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.u===unit)return;unit=b.dataset.u;
+    document.querySelectorAll('.nseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+})();
+</script>
+  <footer class="rf"></footer>
+</div>
+<style>
+/* site footer, from the Figma frame (harissa background, chickpea and black-cherry text) */
+.sf{background:var(--orange);color:var(--sage)}
+.sf-in{max-width:1440px;margin:0 auto;padding:80px var(--pad) 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,524px);column-gap:40px;grid-template-areas:"tag links" "logo links" "bottom bottom"}
+.sf-tag{grid-area:tag;margin:0;max-width:none;font:400 80px/1 var(--serif);letter-spacing:-.01em}
+.sf-news{grid-area:news;justify-self:end;align-self:start;width:min(314px,100%)}
+.sf-news h2{margin:0 0 32px;font:400 40px/1 var(--serif);letter-spacing:-.01em;color:var(--sage)}
+.sf-field{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--sage);transition:border-color .2s}
+.sf-field:focus-within{border-color:var(--cream)}
+.sf-field input{flex:1;min-width:0;background:none;border:0;outline:none;padding:6px 0;color:var(--cream);font:400 14px/1.1 var(--sans);letter-spacing:-.01em}
+.sf-field input::placeholder{color:var(--sage);opacity:1}
+.sf-field button{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;transition:background .2s}
+.sf-field button:hover{background:rgba(236,242,225,.14)}
+.sf-msg{min-height:16px;margin:8px 0 0;font-size:14px;line-height:1.1;color:var(--cream)}
+.sf-links{grid-area:links;align-self:start;margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:58px}
+.sf-col h3{margin:0 0 14px;font:400 18px/1.1 var(--sans);letter-spacing:-.02em;color:var(--sage)}
+.sf-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.sf a{color:var(--ink);font-size:16px;line-height:1.1;letter-spacing:-.02em;text-decoration:underline transparent;text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .15s}
+.sf a:hover,.sf a:focus-visible{text-decoration-color:currentColor}
+.sf a:focus-visible,.sf button:focus-visible{outline-color:var(--cream)}
+.sf-logo{grid-area:logo;align-self:end;width:475px;max-width:100%;height:auto;margin-top:80px}
+.sf-bot{grid-area:bottom;margin-top:99px;padding-top:31px;border-top:1px solid rgba(208,208,180,.7);display:flex;justify-content:space-between;align-items:flex-start;gap:16px 24px;flex-wrap:wrap;font-size:14px;line-height:1.1;letter-spacing:-.01em}
+.sf-bot p{margin:0}
+.sf-bot div{display:flex;gap:25px}
+.sf-bot a{font-size:14px}
+@media(max-width:1100px){
+ .sf-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "links" "logo" "bottom";padding-top:64px}
+ .sf-tag{font-size:64px;max-width:none}
+ .sf-news{justify-self:start;width:min(420px,100%);margin-top:48px}
+ .sf-links{margin-top:56px;max-width:620px}
+ .sf-logo{width:360px;margin-top:72px}
+ .sf-bot{margin-top:64px}
+}
+@media(max-width:640px){
+ .sf-tag{font-size:52px}
+ .sf-news h2{font-size:32px;margin-bottom:24px}
+ .sf-links{row-gap:40px;column-gap:16px}
+ .sf-logo{width:260px;margin-top:56px}
+ .sf-bot{margin-top:48px;flex-direction:column}
+}
+</style>
+<footer class="sf" aria-labelledby="sfTag">
+  <div class="sf-in">
+    <p class="sf-tag" id="sfTag">Eat better.<br>Feel better.</p>
+    <nav class="sf-links" aria-label="Footer">
+      <div class="sf-col"><h3>Explore</h3><ul><li><a href="#">Home</a></li><li><a href="#">Grocery list</a></li><li><a href="#">Classes</a></li><li><a href="#">Add-ons</a></li><li><a href="#">Saved</a></li><li><a href="#">Account</a></li></ul></div>
+      <div class="sf-col"><h3>My plan</h3><ul><li><a href="#">Your meal plan</a></li><li><a href="#">Recipes</a></li><li><a href="#">Current pillar</a></li></ul></div>
+      <div class="sf-col"><h3>Learn</h3><ul><li><a href="#">Health guides</a></li><li><a href="#">Culinary medicine</a></li><li><a href="#">Explore all six pillars</a></li></ul></div>
+      <div class="sf-col"><h3>Our approach</h3><ul><li><a href="#">Meet Dr. Kibibi</a></li><li><a href="#">Meet the team</a></li><li><a href="#">Testimonials</a></li><li><a href="#">FAQ</a></li></ul></div>
+    </nav>
+    <img class="sf-logo" src="assets/logo-footer.svg" alt="Eat to Glow Doc" width="475" height="305">
+    <div class="sf-bot"><p>©2026 Eat To Glow Doc, Inc. All rights reserved</p><div><a href="#">Privacy policy</a><a href="#">Website terms</a><a href="#">Trust center</a></div></div>
+  </div>
+</footer>
+<script>
+(()=>{document.querySelectorAll('.sf a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()))})();
+</script>
+</div>
+
+<style>
+.rtm{position:fixed;right:24px;bottom:24px;z-index:25;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:999px;background:var(--olive);color:var(--cream);box-shadow:0 14px 40px rgba(30,28,3,.3);animation:mini .35s cubic-bezier(.2,.8,.2,1)}
+.rtm[hidden]{display:none}
+.rtm span{font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtm span b{font:400 22px/1 var(--serif);margin-left:6px}
+.rtm button{height:40px;padding:0 16px;border-radius:999px;background:var(--cream);color:var(--burg);font-size:15px;white-space:nowrap}
+</style>
+<div class="rtm" id="rtm" hidden><svg width="20" height="20" viewBox="0 0 15 15" fill="none" aria-hidden="true"><g><path d="M7.36426 3.86328V7.36328L9.48992 8.42611" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/><path d="M13.151 8.10337C13.3051 6.89628 13.0778 5.67121 12.501 4.5997C11.9243 3.52818 11.0268 2.66388 9.93437 2.1278C8.84193 1.59171 7.60918 1.4107 6.40874 1.6101C5.2083 1.8095 4.10027 2.37933 3.2398 3.2398C2.37933 4.10027 1.8095 5.2083 1.6101 6.40874C1.4107 7.60918 1.59171 8.84193 2.1278 9.93437C2.66388 11.0268 3.52818 11.9243 4.5997 12.501C5.67121 13.0778 6.89628 13.3051 8.10337 13.151" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg><span id="rtmt"></span><button id="rtmb">Back to Cook Mode</button></div>
+
+<!-- ============================== COOK MODE ============================== -->
+<style>
+.cook{position:fixed;inset:0;z-index:40;background:var(--olive);color:var(--cream);overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transform:translateY(24px) scale(.99);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s linear .5s;font:400 17px/1.45 var(--sans);letter-spacing:0}
+html.cooking .cook{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.stage{position:relative;max-width:1440px;height:100vh;height:100dvh;min-height:560px;margin:0 auto;padding:clamp(24px,6vh,60px) var(--pad) clamp(16px,3.2vh,32px);display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+.bot{position:absolute;z-index:-1;pointer-events:none;user-select:none}
+.bot.m{top:0;left:57.5%;width:244px}.bot.h{top:452px;left:0;width:132px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.kick{font:400 13px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+.cook h1{font:400 clamp(30px,3.4vw,48px)/1.1 var(--serif);letter-spacing:-.04em;margin:0;text-wrap:balance}
+.close{flex:none;width:55px;height:55px;border-radius:50%;background:var(--cream);display:grid;place-items:center;transition:transform .2s}
+.close:hover{transform:scale(1.05)}
+.rail{margin-top:clamp(14px,4vh,41px);width:var(--railw,min(100%,736px));max-width:100%}
+.segs{display:flex;gap:8px}
+.segs button{flex:1;height:20px;display:flex;align-items:center}
+.segs button i{display:block;width:100%;height:4px;border-radius:2px;background:var(--cream);opacity:.42;transition:opacity .3s}
+.segs button.on i{opacity:1}.segs button.done i{opacity:.7}
+.rl{font:400 14px/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;margin-top:6px}
+.rl span{opacity:.65}
+</style>
+<section class="cook" id="cook" aria-label="Cook mode" aria-hidden="true">
+<main class="stage" id="stage">
+  <img class="bot m" src="assets/mushroom-t.png" alt="">
+  <img class="bot h" src="assets/herb-t.png" alt="">
+  <header class="top">
+    <div>
+      <p class="kick">Shakshuka &nbsp;·&nbsp; 4 steps &nbsp;·&nbsp; 35 min</p>
+      <h1 class="sw" id="h2">Soften the onion and spices</h1>
+    </div>
+    <button class="close" id="close" aria-label="Exit cook mode">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M2 2l18 18M20 2L2 20" stroke="#4d1b1e" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <nav class="rail" aria-label="Steps">
+    <div class="segs" id="segs"></div>
+    <div class="rl" id="rl">01 <span>/ 04</span></div>
+  </nav>
+
+<style>
+.gw{flex:1 1 0;min-height:0;container-type:size;display:flex;flex-direction:column;justify-content:flex-start;margin-top:clamp(18px,4.4vh,46px)}
+.grid{--gap:clamp(32px,4.1vw,59px);width:100%;display:grid;column-gap:var(--gap);align-content:start;align-items:stretch;
+ --vw:min(calc((100cqw - var(--gap)) * .6056), calc(100cqh * 1.5102));grid-template-columns:var(--vw) minmax(0,1fr);grid-template-rows:calc(var(--vw) / 1.5102)}
+.vid{position:relative;height:100%;border-radius:24px;overflow:hidden;background:#2a2804}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .55s ease}
+.vid video.cur{opacity:1;z-index:1}
+.vid .scrim,.vid .big,.vid .ctr,.vid .vmute{z-index:2}
+.scrim{position:absolute;inset:auto 0 0 0;height:67%;background:linear-gradient(180deg,rgba(30,28,3,0) 0%,rgba(30,28,3,.78) 100%);pointer-events:none}
+.big{position:absolute;inset:0;margin:auto;width:88px;height:88px;border-radius:50%;background:rgba(236,242,225,.92);display:grid;place-items:center;opacity:0;transform:scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}
+.vid.paused .big{opacity:1;transform:none;pointer-events:auto}
+.ctr{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:16px}
+.cb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cream)}
+.cb.o{background:rgba(236,242,225,.14);border:1.5px solid rgba(236,242,225,.5)}
+.track{flex:1;height:22px;display:flex;align-items:center;cursor:pointer}
+.track div{position:relative;width:100%;height:3px;border-radius:2px;background:rgba(236,242,225,.35)}
+.track b{position:absolute;inset:0 auto 0 0;width:0;border-radius:2px;background:var(--cream)}
+.time{flex:none;font:400 16px/1 var(--sans);letter-spacing:.08em;font-variant-numeric:tabular-nums;opacity:.75;min-width:96px;text-align:right}
+.cb.o.vmute{position:absolute;top:20px;left:20px;background:rgba(30,28,3,.68);border-color:rgba(236,242,225,.35)!important;box-shadow:0 2px 12px rgba(20,18,0,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cb.o.vmute.on{background:var(--cream);border-color:var(--cream)}
+</style>
+  <div class="gw"><section class="grid">
+    <div class="vid" id="vid">
+      <video class="cur" id="va" playsinline muted loop preload="none" poster="assets/poster1.jpg"></video>
+      <video id="vb" playsinline muted loop preload="none"></video>
+      <div class="scrim"></div>
+      <button class="cb o vmute" id="mute" aria-label="Unmute"></button>
+      <button class="big" id="big" aria-label="Play video"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#4d1b1e"/></svg></button>
+      <div class="ctr">
+        <button class="cb" id="play" aria-label="Pause video"></button>
+        <div class="track" id="track" role="slider" aria-label="Seek" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div><b id="prog"></b></div></div>
+        <span class="time" id="time">0:00 / 0:12</span>
+      </div>
+    </div>
+
+<style>
+.side{display:grid;grid-template-rows:minmax(0,1fr) clamp(190px,46%,300px);row-gap:clamp(14px,2.4vh,23px);min-height:0;contain:size;overflow:hidden}
+.copyw{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;--ft:0px;--fb:0px;-webkit-mask:linear-gradient(transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask:linear-gradient(transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
+.copyw::-webkit-scrollbar{display:none}.copyw.t{--ft:28px}.copyw.b{--fb:64px}
+.sw{--d:1;transition:opacity .3s cubic-bezier(.3,.7,.2,1),transform .45s cubic-bezier(.2,.75,.15,1)}
+.sw.out{opacity:0;transform:translateY(calc(var(--d) * -10px));transition-duration:.18s,.22s;transition-timing-function:ease-in}
+.sw.pre{opacity:0;transform:translateY(calc(var(--d) * 14px));transition:none}
+.idx{font:400 12px/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--sage);margin:0 0 clamp(14px,2.4vh,23px)}
+.cook h2{font:400 clamp(30px,min(3.9vw,6vh),56px)/1 var(--serif);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.cbody{font:400 clamp(17px,min(1.7vw,2.6vh),24px)/1.4 var(--sans);letter-spacing:-.02em;margin:0}
+.tp{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 8px;margin:0 2px;border-radius:100px;background:var(--cream);color:var(--ink);font:400 18px/1 var(--sans);letter-spacing:-.02em;vertical-align:middle;position:relative;top:-.06em;transition:background .2s,color .2s}
+.tp:hover{background:#fff}
+.tp.run{background:var(--burg);color:var(--cream)}
+.tp.run svg *{stroke:var(--cream)}
+.tp.fin{background:var(--sage)}
+</style>
+    <div class="side">
+      <div class="copyw" id="copyw"><div class="copy sw" id="copy">
+        <p class="idx" id="idx">01/</p>
+        <p class="cbody" id="cbody"></p>
+      </div></div>
+
+<style>
+.ing{min-height:0;display:flex;flex-direction:column;border-radius:24px;background:rgba(236,242,225,.07);border:1px solid rgba(236,242,225,.18);overflow:hidden}
+.ih{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:15px 24px 11px;border-bottom:1px solid rgba(236,242,225,.15);transition:padding .25s ease}
+.ih h3{font:400 22px/1 var(--serif);margin:0;transition:font-size .25s ease}
+.ih span{font:400 14px/1 var(--sans);opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums;transition:font-size .25s ease}
+.ing.sc .ih{padding:11px 24px 9px;background:rgba(236,242,225,.04)}
+.ing.sc .ih h3{font-size:18px}.ing.sc .ih span{font-size:12px}
+.list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px 8px;margin:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;gap:6px 6px;align-content:start;scrollbar-width:thin;scrollbar-color:rgba(236,242,225,.3) transparent;
+ -webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent)}
+.list.end{-webkit-mask:none;mask:none}
+.tile{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px 2px 4px;border-radius:14px;text-align:center;transition:background .2s}
+.tile:hover{background:rgba(236,242,225,.06)}
+.ic{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--cream);background:rgba(236,242,225,.08);border:1px solid rgba(236,242,225,.2);transition:background .2s,color .2s,border-color .2s}
+.ic svg{width:23px;height:23px}
+.ic .ck{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--sage);display:grid;place-items:center;transform:scale(0);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.ic .ck svg{width:10px;height:10px}
+.tile .n{font-size:15.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s}
+.tile .q{font-size:13.5px;line-height:1.15;opacity:.72;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin-top:-3px}
+.tile[aria-checked=true] .ic{background:var(--sage);border-color:var(--sage);color:var(--ink)}
+.tile[aria-checked=true] .ic .ck{transform:scale(1);background:var(--cream)}
+.tile[aria-checked=true] .n{opacity:.68;text-decoration:line-through}
+.tile[aria-checked=true] .q{opacity:.66}
+</style>
+      <section class="ing" aria-labelledby="ingh">
+        <div class="ih"><h3 id="ingh">Ingredients for this step</h3><span class="sw" id="count">0 of 4</span></div>
+        <ul class="list sw" id="list"></ul>
+      </section>
+    </div>
+  </section></div>
+
+<style>
+.foot{flex:none;padding-top:clamp(18px,4vh,48px)}
+.rule{height:1px;background:rgba(236,242,225,.2)}
+.bar{display:flex;align-items:center;gap:24px;padding-top:clamp(12px,2.2vh,22px);min-height:76px}
+.timers{flex:1;display:flex;align-items:center;gap:12px;overflow-x:auto;scrollbar-width:none;padding:1px;scroll-snap-type:x proximity}
+.chip{scroll-snap-align:start}
+.timers::-webkit-scrollbar{display:none}
+.hint{display:flex;align-items:center;gap:10px;font-size:15px;opacity:.65;margin:0}
+.hint[hidden]{display:none}
+.timers.many .chip .lb{width:100px}.timers.many .chip .t{min-width:58px;font-size:24px}
+.chip{flex:none;display:flex;align-items:center;gap:14px;height:62px;padding:8px 8px 8px 20px;border-radius:31px;background:rgba(236,242,225,.12);border:1px solid rgba(236,242,225,.18);animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+.chip .lb{display:flex;flex-direction:column;gap:6px;width:120px}
+.chip .lb small{font:400 12px/1.15 var(--sans);letter-spacing:.08em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .pg{height:4px;border-radius:2px;background:rgba(236,242,225,.2);overflow:hidden}
+.chip .pg i{display:block;height:100%;width:0;background:var(--cream);border-radius:2px}
+.chip .t{font:400 28px/1 var(--serif);font-variant-numeric:tabular-nums;min-width:68px;text-align:right}
+.chip .pp{width:44px;height:44px;border-radius:50%;background:var(--cream);display:grid;place-items:center}
+.chip .x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;opacity:.55;margin-left:-6px}
+.chip .x:hover{opacity:1}
+.chip.paused .t{opacity:.6}
+.chip.fin{background:var(--burg);border-color:var(--burg);animation:ring 1.2s ease-in-out 3}
+.chip.flash{animation:ring .6s ease-in-out 1}
+@keyframes ring{50%{box-shadow:0 0 0 6px rgba(236,242,225,.25)}}
+.cnav{flex:none;display:flex;align-items:center;gap:16px}
+.up{display:flex;flex-direction:column;gap:6px;width:301px}
+.up small{font:400 12px/1 var(--sans);letter-spacing:.04em;opacity:.6;text-transform:uppercase}
+.up b{font:400 20px/1.15 var(--serif);text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.nb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;transition:opacity .2s,transform .2s}
+.nb:hover:not(:disabled){transform:scale(1.05)}
+.nb.prev{border:1.5px solid rgba(236,242,225,.5)}
+.nb.next{background:var(--burg);box-shadow:inset 0 0 0 1.5px rgba(236,242,225,.5)}
+.nb:disabled{opacity:.3;cursor:default}
+@media(max-width:1100px){.stage{height:auto;min-height:100vh}.gw{flex:none;container-type:normal}.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.vid{height:auto;aspect-ratio:740/490}.foot{margin-top:auto}.side{margin-top:32px;contain:none;overflow:visible;display:block}.copyw{overflow:visible;-webkit-mask:none;mask:none}.ing{margin-top:24px}.bar{flex-direction:column;align-items:stretch;gap:20px}.cnav{justify-content:space-between}.up{flex:1;max-width:none!important}.ing{flex:none;height:auto;max-height:340px}.up{width:auto;max-width:260px}.bot.m{left:auto;right:120px}}
+@media(max-width:720px){.cnav{justify-content:space-between}.up{flex:1;max-width:none}.ctr{left:14px;right:14px;bottom:14px;gap:10px}.time{min-width:0;font-size:12px}.bot.h{display:none}.foot{padding-top:40px}}
+</style>
+  <footer class="foot">
+    <div class="rule"></div>
+    <div class="bar">
+      <div class="timers" id="timers" aria-live="polite">
+        <p class="hint" id="hint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="#ecf2e1" stroke-width="1.5"/><path d="M12 9v4l2.5 2M10 3h4" stroke="#ecf2e1" stroke-width="1.5" stroke-linecap="round"/></svg>Tap a time in the step to start a timer</p>
+      </div>
+      <div class="cnav">
+        <div class="up sw" id="upw"><small id="upk">Up next &nbsp;·&nbsp; 02/</small><b id="upt"></b></div>
+        <button class="nb prev" id="prev" aria-label="Previous step"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#ecf2e1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nb next" id="next" aria-label="Next step"></button>
+      </div>
+    </div>
+  </footer>
+</main>
+</section>
+
+<style>
+.toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-20px);background:var(--burg);color:var(--cream);padding:12px 20px;border-radius:100px;font-size:15px;letter-spacing:0;opacity:0;transition:.3s;pointer-events:none;z-index:60}
+html.cooking .toast{background:var(--cream);color:var(--ink)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ================= shared recipe data ================= */
+const BASE=4;
+const STEPS=[
+ {t:'Soften the onion and spices',min:'8 min',
+  b:'Warm the olive oil in a wide pan over medium heat. Add the diced red onion and sliced garlic and cook for {t0}, until soft and glossy. Stir in the cumin and smoked paprika and toast for a minute until fragrant.',
+  timers:[{l:'Onions',s:300,txt:'5 minutes'}],
+  ing:[{n:'Olive oil',q:2,u:'tbsp'},{n:'Red onion',q:1},{n:'Garlic',q:3,u:'clove'},{n:'Cumin',q:1,u:'tsp'},{n:'Smoked paprika',q:1,u:'tsp'}]},
+ {t:'Add peppers, tomatoes and beans',min:'15 min',
+  b:'Slice the red pepper into strips and add it to the pan with a pinch of salt. Once it starts to soften, pour in the chopped tomatoes and the drained butter beans, then simmer for {t0}, stirring now and then, until thick and rich.',
+  timers:[{l:'Simmer',s:600,txt:'10 minutes'}],
+  ing:[{n:'Red pepper',q:1,u:'large'},{n:'Chopped tomatoes',q:1,u:'can'},{n:'Butter beans',q:1,u:'can'},{n:'Salt',txt:'1 pinch'}]},
+ {t:'Prep the greens and tahini sauce',min:'5 min',
+  b:'Slice the bok choy, keeping the stems and leaves apart, and finely chop the parsley. Stir half the parsley into the sauce. For the tahini sauce, whisk the tahini with the juice of half a lemon, a pinch of salt and some black pepper, then add cold water a spoonful at a time until it is smooth, pale and pourable. Taste and add more lemon if it needs brightening.',
+  timers:[],
+  ing:[{n:'Bok choy',q:2,u:'head'},{n:'Fresh parsley',txt:'1 handful'},{n:'Tahini',q:3,u:'tbsp'},{n:'Lemon',q:.5},{n:'Cold water',txt:'3–4 tbsp'},{n:'Black pepper',txt:'to taste'}]},
+ {t:'Wilt the greens and serve',min:'5 min',
+  b:'Scatter the bok choy over the sauce, cover and cook for {t0} until just wilted. Drizzle with the tahini sauce, add spoonfuls of yogurt and the rest of the parsley, then serve straight from the pan.',
+  timers:[{l:'Wilt greens',s:180,txt:'3 minutes'}],
+  ing:[{n:'Bean and tomato base',txt:'from step 2'},{n:'Bok choy',txt:'from step 3'},{n:'Tahini sauce',txt:'from step 3'},{n:'Plain yogurt',q:.5,u:'cup'},{n:'Fresh parsley',txt:'to finish'},{n:'Lemon wedges',txt:'to serve'},{n:'Chili flakes',txt:'optional'},{n:'Crusty bread',txt:'to serve'}]}
+];
+const BASE_ING=()=>[{n:'Olive oil',q:2,u:'tbsp'},{n:'Red onion',q:1},{n:'Garlic',q:3,u:'clove'},{n:'Cumin',q:1,u:'tsp'},{n:'Smoked paprika',q:1,u:'tsp'},{n:'Red pepper',q:1,u:'large'},{n:'Chopped tomatoes',q:1,u:'can'},{n:'Butter beans',q:1,u:'can'},{n:'Bok choy',q:2,u:'head'},{n:'Fresh parsley',txt:'1 handful'},{n:'Tahini',q:3,u:'tbsp'},{n:'Lemon',q:1},{n:'Plain yogurt',q:.5,u:'cup'}];
+const PAGE_ING=BASE_ING();
+const LENS=[35.44,29.28,38.56,57.12]; // seconds per step in the full chef video (intro and outro trimmed)
+const STARTS=LENS.map((_,i)=>LENS.slice(0,i).reduce((a,b)=>a+b,0)),TOTAL=LENS.reduce((a,b)=>a+b,0);
+const segAt=t=>{let i=0;while(i<LENS.length-1&&t>=STARTS[i+1])i++;return i};
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+pad(s%60)};
+const fmtC=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=n=>{n=n.toLowerCase().trim();return n.length>4&&n.endsWith('s')?n.slice(0,-1):n};
+let servings=BASE, metric=false;
+const checked=new Set();
+const missing=new Set(); /* recipe page: items the cook is missing, for the grocery list */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+try{document.fonts.load('16px "Brand Mark"').then(f=>{if(f&&f.length)document.documentElement.classList.add('bm')})}catch(e){}
+
+/* quantities: scale with servings, convert units */
+const FR=[[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾']];
+function nice(x){const w=Math.floor(x+1e-9),f=x-w;if(f<.08)return String(w||(x>0?'¼':'0'));if(f>.92)return String(w+1);let best=FR[0];for(const p of FR)if(Math.abs(p[0]-f)<Math.abs(best[0]-f))best=p;return (w?w:'')+best[1]}
+function qty(it){
+  if(it.q==null)return it.txt||'';
+  let q=it.q*servings/BASE,u=it.u||'';
+  if(metric){
+    if(u==='cup'){return Math.round(q*240/5)*5+' ml'}
+    if(u==='tbsp'){return Math.round(q*15)+' ml'}
+    if(u==='tsp'){return Math.round(q*5)+' ml'}
+    if(u==='grams'){return Math.round(q/5)*5+' g'}
+    if(u==='oz'){return Math.round(q*28.35/5)*5+' g'}
+  }else if(u==='grams'){return (Math.round(q*.0353*10)/10)+' oz'}
+  const n=nice(q);
+  if(u==='cup'&&q>1.1)u='cups';
+  if(u==='can'&&q>1.1)u='cans';
+  if(u==='clove'&&q>1.1)u='cloves';
+  if(u==='head'&&q>1.1)u='heads';
+  return u?n+' '+u:n;
+}
+function chipText(it){
+  if(it.q==null)return it.n;
+  if(it.chip&&servings===BASE&&!metric)return it.chip;
+  return qty(it)+' '+(/^Greek/.test(it.n)?it.n:it.n.toLowerCase());
+}
+
+/* ================= recipe page ================= */
+const IC={
+ clock:c=>` <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.4252 6.99922C12.4252 9.99536 9.99634 12.4242 7.0002 12.4242C4.00405 12.4242 1.5752 9.99536 1.5752 6.99922C1.5752 4.00307 4.00405 1.57422 7.0002 1.57422C9.99634 1.57422 12.4252 4.00307 12.4252 6.99922Z" stroke-width="1.3" stroke="${c}"/><path d="M7 4.19922V6.99922L8.925 8.39922" stroke-width="1.3" stroke-linecap="round" stroke="${c}"/></svg>`,
+ playInk:`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><g><path d="M4.16699 4.16716C4.16691 3.8739 4.2442 3.58582 4.39106 3.33199C4.53793 3.07816 4.74917 2.86757 5.00345 2.72149C5.25774 2.57541 5.54606 2.49901 5.83932 2.50001C6.13257 2.50101 6.42037 2.57936 6.67366 2.72716L16.6712 8.55883C16.9235 8.70523 17.1329 8.91528 17.2786 9.168C17.4243 9.42071 17.5011 9.70724 17.5014 9.99894C17.5016 10.2906 17.4253 10.5773 17.2801 10.8303C17.1348 11.0832 16.9257 11.2937 16.6737 11.4405L6.67366 17.2738C6.42037 17.4216 6.13257 17.5 5.83932 17.501C5.54606 17.502 5.25774 17.4256 5.00345 17.2795C4.74917 17.1334 4.53793 16.9228 4.39106 16.669C4.2442 16.4152 4.16691 16.1271 4.16699 15.8338V4.16716Z" fill="#3C1518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#3C1518"/></g></svg>`,
+ playSm:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M3.2998 2.08955V8.90955C3.2998 9.23955 3.6848 9.45955 3.9598 9.29455L9.2398 5.88455C9.5148 5.71955 9.5148 5.33455 9.2398 5.16955L3.9598 1.70455C3.6848 1.53955 3.2998 1.75955 3.2998 2.08955Z" fill="#ECF2E1"/></svg>`,
+ pauseB:`<svg width="26" height="26" viewBox="9 9 26 26" fill="none" aria-hidden="true"><g><path d="M19 17V27M25 17V27" stroke-width="1.5" stroke-linecap="round" stroke="#4D1B1E"/></g></svg>`,
+ playB:`<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><g><path d="M5.5 4.6C5.5 3.9 6.3 3.4 6.9 3.8L15.9 9.2C16.5 9.6 16.5 10.4 15.9 10.8L6.9 16.2C6.3 16.6 5.5 16.1 5.5 15.4Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4D1B1E"/></g></svg>`,
+ vol:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/><path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg>`,
+ muted:`<svg width="24" height="24" viewBox="10 10 24 24" fill="none" aria-hidden="true"><g><path d="M26 19C26.5044 19.6723 26.8311 20.461 26.95 21.293M29.3643 15.6367C30.6432 16.915 31.5075 18.5489 31.8445 20.3255C32.1814 22.102 31.9754 23.9389 31.2533 25.5967M12 12L32 32M17 17L16.413 17.587C16.2824 17.7184 16.127 17.8225 15.9559 17.8934C15.7848 17.9643 15.6012 18.0005 15.416 18H13C12.7348 18 12.4804 18.1054 12.2929 18.2929C12.1054 18.4804 12 18.7348 12 19V25C12 25.2652 12.1054 25.5196 12.2929 25.7071C12.4804 25.8946 12.7348 26 13 26H15.416C15.6012 25.9995 15.7848 26.0357 15.9559 26.1066C16.127 26.1775 16.2824 26.2816 16.413 26.413L19.796 29.797C19.8946 29.8958 20.0203 29.9631 20.1572 29.9904C20.2941 30.0177 20.436 30.0037 20.5649 29.9503C20.6939 29.8968 20.804 29.8063 20.8815 29.6902C20.959 29.5741 21.0002 29.4376 21 29.298V21M19.8281 14.1706C19.924 14.0743 20.0463 14.0087 20.1795 13.9821C20.3128 13.9554 20.4509 13.9689 20.5764 14.0209C20.702 14.0728 20.8093 14.1609 20.8847 14.2739C20.9601 14.3869 21.0003 14.5197 21.0001 14.6556V15.3416" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ECF2E1"/></g></svg>`,
+ on:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 23C18.0751 23 23 18.0751 23 12C23 5.92487 18.0751 1 12 1C5.92487 1 1 5.92487 1 12C1 18.0751 5.92487 23 12 23Z" fill="#4D1B1E"/><path d="M7 12.5L10.2 15.7L17 9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#F6FCEB"/></svg>`,
+ off:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.5 12C22.5 17.799 17.799 22.5 12 22.5C6.20101 22.5 1.5 17.799 1.5 12C1.5 6.20101 6.20101 1.5 12 1.5C17.799 1.5 22.5 6.20101 22.5 12Z" stroke-width="1.5" stroke="#553D21"/></svg>`,
+ eq:`<svg class="eqi" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M7.0002 11.1992H5.6002C4.827 11.1992 4.2002 11.826 4.2002 12.5992V22.3992C4.2002 23.1724 4.827 23.7992 5.6002 23.7992H7.0002C7.77339 23.7992 8.4002 23.1724 8.4002 22.3992V12.5992C8.4002 11.826 7.77339 11.1992 7.0002 11.1992Z" fill="#CE623E"/><path d="M14.7004 4.19922H13.3004C12.5272 4.19922 11.9004 4.82602 11.9004 5.59922V22.3992C11.9004 23.1724 12.5272 23.7992 13.3004 23.7992H14.7004C15.4736 23.7992 16.1004 23.1724 16.1004 22.3992V5.59922C16.1004 4.82602 15.4736 4.19922 14.7004 4.19922Z" fill="#CE623E"/><path d="M22.3996 14H20.9996C20.2264 14 19.5996 14.6268 19.5996 15.4V22.4C19.5996 23.1732 20.2264 23.8 20.9996 23.8H22.3996C23.1728 23.8 23.7996 23.1732 23.7996 22.4V15.4C23.7996 14.6268 23.1728 14 22.3996 14Z" fill="#CE623E"/></svg>`,
+ eqSm:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M2.75039 4.39844H2.20039C1.89663 4.39844 1.65039 4.64468 1.65039 4.94844V8.79844C1.65039 9.10219 1.89663 9.34844 2.20039 9.34844H2.75039C3.05415 9.34844 3.30039 9.10219 3.30039 8.79844V4.94844C3.30039 4.64468 3.05415 4.39844 2.75039 4.39844ZM5.7748 1.64844H5.2248C4.92105 1.64844 4.6748 1.89468 4.6748 2.19844V8.79844C4.6748 9.10219 4.92105 9.34844 5.2248 9.34844H5.7748C6.07856 9.34844 6.3248 9.10219 6.3248 8.79844V2.19844C6.3248 1.89468 6.07856 1.64844 5.7748 1.64844ZM8.8002 5.5H8.2502C7.94644 5.5 7.7002 5.74624 7.7002 6.05V8.8C7.7002 9.10376 7.94644 9.35 8.2502 9.35H8.8002C9.10395 9.35 9.3502 9.10376 9.3502 8.8V6.05C9.3502 5.74624 9.10395 5.5 8.8002 5.5Z" fill="#ECF2E1"/></svg>`,
+};
+function renderPageIng(){
+  $('ilist').innerHTML=PAGE_ING.map(it=>{const k=key(it.n),c=missing.has(k);return `<li><button class="irow" role="checkbox" aria-checked="${c}" data-key="${esc(k)}">${c?IC.on:IC.off}<span class="n">${esc(it.n)}</span><span class="q">${esc(qty(it))}</span></button></li>`}).join('');
+}
+$('ilist').addEventListener('click',e=>{const r=e.target.closest('.irow');if(!r)return;const k=r.dataset.key;missing.has(k)?missing.delete(k):missing.add(k);syncMissing()});
+function syncMissing(){[...missing].forEach(k=>{if(!PAGE_ING.some(it=>key(it.n)===k))missing.delete(k)});
+  document.querySelectorAll('.irow').forEach(r=>{const c=missing.has(r.dataset.key);r.setAttribute('aria-checked',c);r.firstElementChild.outerHTML=c?IC.on:IC.off});
+  const n=missing.size,all=n===PAGE_ING.length;$('gq').textContent=n?`${n} missing ${n===1?'item':'items'} selected`:'Select the items you’re missing';
+  $('gall').textContent=all?'Deselect all':'Select all';$('grocery').setAttribute('aria-pressed','false')}
+function fadeEdge(el){const over=el.scrollHeight>el.clientHeight+2;el.classList.toggle('fadeb',over&&el.scrollTop+el.clientHeight<el.scrollHeight-2);el.classList.toggle('fadet',over&&el.scrollTop>2)}
+['ilist','czw'].forEach(id=>{const el=$(id);el.addEventListener('scroll',()=>fadeEdge(el));new ResizeObserver(()=>fadeEdge(el)).observe(el);new MutationObserver(()=>fadeEdge(el)).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})});
+function toggleCheck(k){checked.has(k)?checked.delete(k):checked.add(k);syncChecks()}
+function syncChecks(){
+  document.querySelectorAll('.tile').forEach(r=>r.setAttribute('aria-checked',checked.has(r.dataset.key)));
+  updCount();
+}
+function setServ(n){servings=Math.max(1,Math.min(12,n));$('serv').textContent=servings;$('sminus').disabled=servings<=1;$('splus').disabled=servings>=12;
+  $('servesStat').innerHTML=`${servings}<span>${servings===1?'adult':'adults'}</span>`;refreshQty()}
+function refreshQty(){renderPageIng();renderSteps();if(cookReady)renderIng(cur)}
+$('sminus').onclick=()=>setServ(servings-1);$('splus').onclick=()=>setServ(servings+1);
+$('uUS').onclick=()=>{metric=false;$('uUS').setAttribute('aria-pressed','true');$('uMet').setAttribute('aria-pressed','false');refreshQty()};
+$('uMet').onclick=()=>{metric=true;$('uMet').setAttribute('aria-pressed','true');$('uUS').setAttribute('aria-pressed','false');refreshQty()};
+/* customize: one choice per section, confirm / remember / reset */
+const DEF={dressing:'Plain yogurt',seasonal:'Bok choy',protein:[]};
+const cz=o=>({...o,protein:[...o.protein]});
+const SKEY='etg-custom-shakshuka';
+const PROT={Chickpeas:{q:1,u:'can'},Tofu:{q:7,u:'oz'},'Extra beans':{q:1,u:'can'},Eggs:{q:4},Feta:{q:.5,u:'cup'},Chicken:{q:12,u:'oz'}};
+let sel=cz(DEF),applied=cz(DEF);
+try{localStorage.removeItem(SKEY)}catch(e){}
+const same=(a,b)=>a.dressing===b.dressing&&a.seasonal===b.seasonal&&[...a.protein].sort().join()===[...b.protein].sort().join();
+document.querySelectorAll('.cz .opt').forEach(o=>{o.dataset.v=o.textContent;const g=o.parentElement;if(g.dataset.def===o.dataset.v)o.insertAdjacentHTML('beforeend','<span class="og">Original</span>')});
+function paintChips(){document.querySelectorAll('.cz .chips').forEach(g=>{const v=sel[g.dataset.g],multi=g.hasAttribute('data-multi');g.querySelectorAll('.opt').forEach(o=>{const on=multi?v.includes(o.dataset.v):o.dataset.v===v;o.setAttribute('aria-checked',on);o.tabIndex=multi||on?0:-1})})}
+function diffList(from,to){const out=[];
+  if(from.dressing!==to.dressing)out.push(`<li>${esc(to.dressing)} <i>instead of</i> <s>${esc(from.dressing)}</s></li>`);
+  if(from.seasonal!==to.seasonal)out.push(`<li>${esc(to.seasonal)} <i>instead of</i> <s>${esc(from.seasonal)}</s></li>`);
+  const add=to.protein.filter(x=>!from.protein.includes(x)),rem=from.protein.filter(x=>!to.protein.includes(x));if(add.length)out.push(`<li>Add ${esc(add.join(', '))}</li>`);if(rem.length)out.push(`<li>Remove ${esc(rem.join(', '))}</li>`);
+  return out}
+/* pass wheel to the page when an inner list is at its end (fixes sub-pixel scroll trap) */
+['czw'].forEach(id=>$(id).addEventListener('wheel',e=>{const l=e.currentTarget,max=l.scrollHeight-l.clientHeight;if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  const d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*innerHeight:e.deltaY;
+  if(max<=1||(d>0&&l.scrollTop>=max-1)||(d<0&&l.scrollTop<=0)){e.preventDefault();window.scrollBy(0,d)}},{passive:false}));
+/* ingredients list: when it can scroll, keep the wheel inside it, even at the top or bottom */
+/* a scroll gesture that starts inside the list stays in the list (no spill-over at its ends);
+   a new gesture that starts with the list already at its end scrolls the page */
+{let lastT=0,inList=false;
+$('ilist').addEventListener('wheel',e=>{const l=e.currentTarget,max=l.scrollHeight-l.clientHeight;if(e.ctrlKey||max<=1||getComputedStyle(l).overflowY==='visible')return;
+  const d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*l.clientHeight:e.deltaY,now=performance.now();
+  if(now-lastT>220)inList=d>0?l.scrollTop<max-1:l.scrollTop>0;lastT=now;e.preventDefault();
+  if(inList)l.scrollTop=Math.max(0,Math.min(max,l.scrollTop+d));else window.scrollBy(0,d)},{passive:false})}
+function updCz(){$('czs2').hidden=same(applied,DEF)}
+document.querySelectorAll('.cz .chips').forEach(g=>{
+  g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const k=g.dataset.g,v=b.dataset.v;
+    if(g.hasAttribute('data-multi')){const a=sel[k];a.includes(v)?a.splice(a.indexOf(v),1):a.push(v)}else sel[k]=v;applied=cz(sel);paintChips();applyIngredients();updCz()});
+  g.addEventListener('keydown',e=>{if(g.hasAttribute('data-multi')||!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
+    const os=[...g.querySelectorAll('.opt')],i=os.indexOf(document.activeElement),n=os[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:os.length-1))%os.length];n.focus();n.click()})});
+function applyIngredients(){
+  const base=BASE_ING();
+  if(applied.dressing!=='Plain yogurt')base[12]={n:applied.dressing,q:.5,u:'cup'};
+  if(applied.seasonal!=='Bok choy')base[8]={n:applied.seasonal,q:applied.seasonal==='Kale'?1:5,u:applied.seasonal==='Kale'?'bunch':'oz'};
+  applied.protein.forEach(n=>base.push({n,...PROT[n]}));
+  PAGE_ING.length=0;PAGE_ING.push(...base);renderPageIng();syncMissing()}
+function resetCz(){sel=cz(DEF);applied=cz(DEF);paintChips();applyIngredients();updCz()}
+$('czs2').onclick=resetCz;
+paintChips();updCz();
+function tog(id,onMsg,offMsg){const b=$(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);toast(on?onMsg:offMsg)}}
+tog('save','Saved to your recipes','Removed from saved');tog('plan','Added to this week’s meal plan','Removed from your meal plan');
+$('grocery').onclick=()=>{const b=$('grocery');if(b.getAttribute('aria-pressed')==='true'){b.setAttribute('aria-pressed','false');toast('Removed from your grocery list');return}
+  const n=missing.size;if(!n){toast('Select the items you’re missing first');return}
+  b.setAttribute('aria-pressed','true');toast(`${n} ${n===1?'item':'items'} added to your grocery list`)};
+$('gall').onclick=()=>{const all=missing.size===PAGE_ING.length;missing.clear();if(!all)PAGE_ING.forEach(it=>missing.add(key(it.n)));syncMissing()};
+$('greset').onclick=()=>{missing.clear();syncMissing()};
+$('jump').onclick=()=>$('prep').scrollIntoView({behavior:'smooth',block:'start'});
+/* floating Jump to recipe: follows you once its spot scrolls away, leaves when Preparation comes into view */
+(()=>{const w=document.querySelector('.jump'),prep=$('prep');let raf=0;
+  const upd=()=>{raf=0;const pt=prep.getBoundingClientRect().top,reached=pt<=innerHeight*.5;
+    w.classList.add('float');w.classList.toggle('gone',reached)};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd()})();
+document.querySelectorAll('.mc').forEach(b=>b.onclick=()=>toast(`${b.dataset.name}: opens its recipe page`));
+$('lib').onclick=e=>{e.preventDefault();toast('Full recipe library: opens the recipes page')};
+document.querySelectorAll('.r-links a').forEach(a=>a.onclick=e=>{e.preventDefault()});
+
+/* instructions */
+let playing=-1,unsel=false;
+function renderSteps(){
+  $('steps').innerHTML=STEPS.map((s,i)=>{
+    const chips=s.ing.map(it=>`<span class="ichip">${esc(chipText(it))}</span>`).join('')+`<span class="ichip more" hidden></span>`;
+    const body=s.b.replace(/\{t(\d)\}/g,(m,k)=>s.timers[+k].txt);
+    return `<li class="stp${i===playing?' on':''}" data-i="${i}">
+      <button class="thumb" aria-label="Play step ${i+1} video"><img src="assets/poster${i+1}.jpg" alt=""><span class="pbadge">${IC.playInk}</span><span class="clen">${IC.playSm}${fmt(LENS[i])}</span>
+        <span class="pov">${IC.eq}<span class="povt">Playing above</span></span></button>
+      <div><p class="meta"><span>Step ${pad(i+1)}</span><span class="dot">·</span><span class="mn">${IC.clock('#3c1518')}${esc(s.min)}</span><span class="np">${IC.eqSm}Now playing</span></p>
+        <h3>${esc(s.t)}</h3><p class="sb">${esc(body)}</p><div class="ichips">${chips}</div></div></li>`}).join('');
+  markPlaying();fitChips();
+}
+/* keep each step's ingredients on one line; whatever doesn't fit becomes "+N more" */
+function fitChips(){document.querySelectorAll('#steps .ichips').forEach(box=>{const cs=[...box.querySelectorAll('.ichip:not(.more)')],more=box.querySelector('.ichip.more');if(!more)return;
+  cs.forEach(c=>c.hidden=false);more.hidden=true;const W=box.clientWidth;if(!W||box.scrollWidth<=W+1)return;
+  more.hidden=false;let n=cs.length;do{cs[--n].hidden=true;more.textContent=`+${cs.length-n} more`}while(n>1&&box.scrollWidth>W+1)})}
+{let fr=0;addEventListener('resize',()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;fitChips()})});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitChips)}
+$('steps').addEventListener('click',e=>{const li=e.target.closest('.stp');if(!li)return;const i=+li.dataset.i;
+  if(i===playing&&pipOn&&!rv.paused){rv.pause();return}
+  if(i!==playing||rv.paused&&segAt(rv.currentTime)!==i)seekTo(STARTS[i]+.05);
+  playing=i;pipOn=true;miniDismissed=false;markPlaying();rv.play().catch(()=>{});updMini()});
+
+/* chef video + mini-player */
+const rv=$('rvid');let isMini=false,videoVisible=true,miniDismissed=false,pipOn=false;
+let pendingSeek=null;
+function seekTo(t){pendingSeek=t;const go=()=>{rv.currentTime=t};if(rv.readyState>=1)go();else{rv.preload='auto';rv.addEventListener('loadedmetadata',go,{once:true});rv.load()}}
+rv.addEventListener('seeked',()=>{if(pendingSeek!=null&&Math.abs(rv.currentTime-pendingSeek)<1.5)pendingSeek=null;rvTime()});
+function syncRV(){
+  $('ppp').innerHTML=rv.paused?IC.playB:IC.pauseB;$('ppp').setAttribute('aria-label',rv.paused?'Play video':'Pause video');
+  $('rplay').innerHTML=rv.paused?IC.playB:IC.pauseB;$('rplay').setAttribute('aria-label',rv.paused?'Play video':'Pause video');
+  $('rmute').innerHTML=rv.muted?IC.muted:IC.vol;$('rmute').setAttribute('aria-label',rv.muted?'Unmute':'Mute');
+  updMini();markPlaying();
+}
+$('rsegs').innerHTML=LENS.map(l=>`<span class="sg" style="flex:${l} 1 0"><em></em><b></b></span>`).join('');
+function pipUpd(){const t=rv.currentTime,i=segAt(t),ct=Math.max(0,t-STARTS[i]);$('pcnt').textContent=`Step ${i+1} of ${STEPS.length}`;$('pmeta').textContent=`${fmt(ct)} / ${fmt(LENS[i])}`;$('ptitle').textContent=STEPS[i].t;$('pprog').style.width=Math.min(100,ct/LENS[i]*100)+'%'}
+function rvTime(){pipUpd();const d=rv.duration||48;[...$('rsegs').children].forEach((g,k)=>{g.lastChild.style.width=Math.min(100,Math.max(0,(rv.currentTime-STARTS[k])/LENS[k]*100))+'%'});$('rtime').textContent=`${fmt(rv.currentTime)} / ${fmt(d)}`;$('rtrack').setAttribute('aria-valuenow',Math.round(rv.currentTime/d*100));
+  if(rv.seeking||pendingSeek!=null||unsel||!pipOn)return;const i=segAt(rv.currentTime);if((rv.currentTime>0||!rv.paused)&&i!==playing){playing=i;markPlaying()}}
+function markPlaying(){document.querySelectorAll('.stp').forEach(s=>{s.classList.toggle('on',+s.dataset.i===playing);s.classList.toggle('paused',rv.paused)});
+  $('rvlbl').textContent=playing>=0?`Step ${pad(playing+1)}`:'';
+  document.querySelectorAll('.povt').forEach(p=>p.textContent=rv.paused?'Paused':isMini?'Playing in mini-player':'Playing above')}
+['play','pause','volumechange'].forEach(ev=>rv.addEventListener(ev,syncRV));
+rv.addEventListener('timeupdate',rvTime);rv.addEventListener('loadedmetadata',rvTime);
+let endT;rv.addEventListener('ended',()=>{syncRV();clearTimeout(endT);
+  /* hold on the last step for a beat, then close the PiP and clear the highlight */
+  endT=setTimeout(()=>{if(!rv.paused||isCooking())return;playing=-1;unsel=true;pipOn=false;markPlaying();updMini();seekTo(0)},1500)});
+rv.addEventListener('play',()=>clearTimeout(endT));
+$('rplay').onclick=()=>rv.paused?rv.play().catch(()=>{}):rv.pause();
+rv.addEventListener('click',()=>rv.paused?rv.play().catch(()=>{}):rv.pause());
+$('rv').addEventListener('click',e=>{if(e.target===$('rv')&&isMini){pipOn=false;miniDismissed=false;updMini()}});
+$('rmute').onclick=()=>{rv.muted=!rv.muted};
+rv.addEventListener('play',()=>{unsel=false;if(!pipOn&&playing>=0){playing=-1;markPlaying()}});
+$('rclose').onclick=()=>{rv.pause();const box=$('rv').querySelector('.rv-in'),done=()=>{$('rv').dataset.closing='1';pipOn=false;miniDismissed=true;playing=-1;unsel=true;markPlaying();updMini()};
+  /* closing just dismisses the mini-player where it is: it fades and drops away, then the video quietly returns to its spot */
+  if(box.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){box.style.pointerEvents='none';const a=box.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(16px) scale(.96)'}],{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    a.onfinish=()=>{done();a.cancel();box.style.pointerEvents=''}}else done()};
+$('ppp').onclick=()=>rv.paused?rv.play().catch(()=>{}):rv.pause();
+$('pexp').onclick=()=>{pipOn=false;miniDismissed=false;$('rv').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(updMini,50)};
+function rseek(e){const r=$('rtrack').getBoundingClientRect();const p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(rv.duration)rv.currentTime=p*rv.duration}
+let rdrag=false;$('rtrack').addEventListener('pointerdown',e=>{rdrag=true;$('rtrack').setPointerCapture(e.pointerId);rseek(e)});
+$('rtrack').addEventListener('pointermove',e=>{if(rdrag)rseek(e);chapHover(e)});
+$('rtrack').addEventListener('pointerleave',()=>{$('rtrack').classList.remove('hv');[...$('rsegs').children].forEach(g=>{g.classList.remove('hov');g.firstChild.style.width='0'})});
+function chapHover(e){const tr=$('rtrack'),r=tr.getBoundingClientRect(),d=rv.duration||TOTAL;const p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),t=p*d,i=segAt(t);
+  tr.classList.add('hv');[...$('rsegs').children].forEach((g,k)=>{g.classList.toggle('hov',k===i);g.firstChild.style.width=k<i?'100%':k===i?Math.min(100,(t-STARTS[k])/LENS[k]*100)+'%':'0'});
+  const tip=$('rtip'),img=tip.querySelector('img'),src=`assets/poster${i+1}.jpg`;if(!img.src.endsWith(src))img.src=src;
+  tip.querySelector('.tt').textContent=`Step ${pad(i+1)} · ${STEPS[i].t}`;tip.querySelector('.tm').textContent=fmt(t);
+  const half=Math.max(tip.offsetWidth,180)/2;tip.style.left=Math.min(r.width-half+8,Math.max(half-8,p*r.width))+'px'}$('rtrack').addEventListener('pointerup',()=>rdrag=false);
+$('rtrack').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rv.currentTime=Math.max(0,rv.currentTime+(e.key==='ArrowRight'?5:-5))}});
+/* the mini-player and step highlight only come from an instruction click; the main video keeps playing in place when scrolled away */
+const io=new IntersectionObserver(([en])=>{videoVisible=en.intersectionRatio>.35;if(videoVisible)miniDismissed=false;updMini()},{threshold:[0,.35,1]});io.observe($('rv'));
+function updMini(){const m=!miniDismissed&&!document.documentElement.classList.contains('cooking')&&pipOn;if(m!==isMini){isMini=m;$('rv').classList.toggle('mini',m);markPlaying()}}
+
+/* ================= cook mode ================= */
+const ICON={
+ clock:c=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="${c}" stroke-width="1.8"/><path d="M12 9v4l2.5 2M10 3h4" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+ clock22:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="#ecf2e1" stroke-width="1.5"/><path d="M12 9v4l2.5 2M10 3h4" stroke="#ecf2e1" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+ pause:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6v12M15 6v12" stroke="#4d1b1e" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+ play:`<svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#4d1b1e"/></svg>`,
+ check:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#4d1b1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ x:`<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="#ecf2e1" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+ volDark:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4z" stroke="#4d1b1e" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" stroke="#4d1b1e" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+ muted:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4z" stroke="#ecf2e1" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 9l5 6M22 9l-5 6" stroke="#ecf2e1" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+ next:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#ecf2e1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ done:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#ecf2e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+const ING={
+ grain:'<ellipse cx="8" cy="9" rx="2.2" ry="3.2" transform="rotate(-25 8 9)"/><ellipse cx="15" cy="8" rx="2.2" ry="3.2" transform="rotate(20 15 8)"/><ellipse cx="11.5" cy="15.5" rx="2.2" ry="3.2" transform="rotate(-5 11.5 15.5)"/><ellipse cx="17.5" cy="15" rx="2" ry="3" transform="rotate(35 17.5 15)"/><ellipse cx="6" cy="16" rx="2" ry="3" transform="rotate(-40 6 16)"/>',
+ cucumber:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-30 12 12)"/><path d="M8.5 13.2l.01 0M12 11l.01 0M15.5 9l.01 0M10.5 15.5l.01 0M14 13.3l.01 0"/>',
+ avocado:'<path d="M12 3c2.6 0 4 2.6 4.6 5.4.4 1.8 2.4 3.6 2.4 6.6a7 7 0 01-14 0c0-3 2-4.8 2.4-6.6C8 5.6 9.4 3 12 3z"/><circle cx="12" cy="15" r="2.8"/>',
+ herb:'<path d="M12 21V8"/><path d="M12 12c-3.5 0-5.5-2-6-5 3.3 0 5.5 1.8 6 5zM12 10c3.5 0 5.5-2 6-5-3.3 0-5.5 1.8-6 5zM12 16c-3 0-5-1.6-5.6-4.2 3 0 5 1.5 5.6 4.2zM12 15c3 0 5-1.6 5.6-4.2-3 0-5 1.5-5.6 4.2z"/>',
+ citrus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5v11M6.5 12h11M8.1 8.1l7.8 7.8M15.9 8.1l-7.8 7.8"/>',
+ bean:'<path d="M7.5 6.5c2.5-2.5 7.5-2 9.5 1.5s.5 9-3.5 10.5-8.5-1-8.8-4.5c-.2-2.3 1.6-2.7 2.3-4.2.4-1-.4-2.4.5-3.3z"/><path d="M10 11.5c.8 1.3 2.6 1.6 3.8.8"/>',
+ garlic:'<path d="M12 3.5c0 2.5 1.2 3.5 3.5 5 2.5 1.6 4 3.6 4 6.2 0 3.6-3.4 5.8-7.5 5.8s-7.5-2.2-7.5-5.8c0-2.6 1.5-4.6 4-6.2 2.3-1.5 3.5-2.5 3.5-5z"/><path d="M12 9c-1.6 2.6-1.8 7.5 0 11.3M12 9c1.6 2.6 1.8 7.5 0 11.3"/>',
+ jar:'<rect x="7" y="8" width="10" height="13" rx="2"/><path d="M8 8V5.5A1.5 1.5 0 019.5 4h5A1.5 1.5 0 0116 5.5V8"/><path d="M7 12.5h10M7 17h10"/>',
+ bowl:'<path d="M3.5 11h17a8.5 8.5 0 01-17 0z"/><path d="M9 19.5h6"/><path d="M8.5 8c0-1.5 1-2.3 1-3.5M12.5 8c0-1.5 1-2.3 1-3.5"/>',
+ tub:'<path d="M5 8h14l-1.3 11.2a2 2 0 01-2 1.8H8.3a2 2 0 01-2-1.8L5 8z"/><path d="M4 8h16M8 4.5h8l1 3.5H7l1-3.5z"/>',
+ wrap:'<ellipse cx="12" cy="12" rx="9" ry="8"/><path d="M8 9l.01 0M14.5 8.5l.01 0M16 13l.01 0M9.5 15l.01 0M12 11.8l.01 0"/>',
+ pan:'<circle cx="10" cy="12" r="6.5"/><path d="M16.5 12h5"/><path d="M8 11l.01 0M11 13.5l.01 0M11.5 10l.01 0"/>',
+ leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19l8-8"/>',
+ tomato:'<circle cx="12" cy="13.5" r="7"/><path d="M12 6.5V4M9 7l3-1 3 1M10 7.5l2-1.5 2 1.5"/>',
+ cheese:'<path d="M3.5 16.5L18 7.5l2.5 9H3.5z"/><path d="M3.5 16.5V19h17v-2.5"/><circle cx="13" cy="13" r="1.2"/><circle cx="8.5" cy="15" r=".8"/>',
+ onion:'<path d="M12 4c0 2-6 5-6 10a6 6 0 0012 0c0-5-6-8-6-10z"/><path d="M12 8c-1.5 2-2.5 4-2.5 6.5M12 8c1.5 2 2.5 4 2.5 6.5M10.5 20.5l1.5-1 1.5 1"/>',
+ chili:'<path d="M15.5 7.5c2 1 2.5 3.5 1 6.5-2 4-6.5 6.5-11 6 4-1.5 6.5-4 7.5-8 .5-2.5 1-4 2.5-4.5z"/><path d="M15.5 7.5c0-1.5.8-3 2.5-3.5"/>',
+ seeds:'<path d="M7 7.5c1-1.5 2.5-1.5 3.2 0s-.3 3.5-1.6 3.5S6 9 7 7.5zM14 6c1-1.5 2.5-1.5 3.2 0s-.3 3.5-1.6 3.5S13 7.5 14 6zM10.5 14c1-1.5 2.5-1.5 3.2 0s-.3 3.5-1.6 3.5-2.6-2-1.6-3.5zM16.5 13.5c.8-1.2 2-1.2 2.6 0s-.2 2.8-1.3 2.8-2.1-1.6-1.3-2.8zM5 15c.8-1.2 2-1.2 2.6 0s-.2 2.8-1.3 2.8S4.2 16.2 5 15z"/>',
+ sauce:'<path d="M10 2.5h4v3l1.5 2.5V20a1.5 1.5 0 01-1.5 1.5h-4A1.5 1.5 0 018.5 20V8L10 5.5v-3z"/><path d="M8.5 12h7v5h-7z"/>',
+ spoon:'<ellipse cx="12" cy="7" rx="3.5" ry="4.5"/><path d="M12 11.5V21"/>'
+};
+const ICFOR={'Olive oil':'sauce','Smoked paprika':'jar','Red pepper':'chili','Chopped tomatoes':'tomato','Butter beans':'bean','Salt':'spoon','Bok choy':'leaf','Spinach':'leaf','Kale':'leaf','Fresh parsley':'herb','Tahini':'jar','Lemon':'citrus','Lemon wedges':'citrus','Cold water':'bowl','Black pepper':'seeds','Bean and tomato base':'pan','Tahini sauce':'bowl','Plain yogurt':'tub','Coconut yogurt':'tub','Chili flakes':'chili','Crusty bread':'wrap','Chickpeas':'bean','Extra beans':'bean','Tofu':'cheese','Eggs':'avocado','Chicken':'pan','Quinoa':'grain','Cooked quinoa':'bowl','Cucumbers':'cucumber','Cucumber':'cucumber','Avocado':'avocado','Fresh herbs':'herb','Lime':'citrus','Lemon juice':'citrus','Black beans':'bean','Bean mixture':'pan','Garlic':'garlic','Cumin':'jar','Yogurt':'tub','Greek yogurt':'tub','Tortillas':'wrap','Herb yogurt':'tub','Tortillas':'wrap','Baby spinach':'leaf','Tomatoes':'tomato','Red onion':'onion','Feta':'cheese','Jalapeños':'chili','Cilantro':'herb','Hot sauce':'sauce','Sesame seeds':'seeds'};
+const ingIcon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ING[ICFOR[n]||'spoon']}</svg>`;
+const CK='<span class="ck"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3L9.5 3.8" stroke="#3c1518" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+let cur=0,cookReady=false,autoNext=false;
+const timers=new Map();
+const isCooking=()=>document.documentElement.classList.contains('cooking');
+
+$('segs').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" aria-label="Step ${i+1}: ${esc(s.t)}"><i></i></button>`).join('');
+$('segs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+function renderBody(i){
+  const s=STEPS[i];let h=esc(s.b);
+  s.timers.forEach((tm,k)=>{h=h.replace(`{t${k}}`,`<button class="tp" data-k="${i}-${k}">${ICON.clock('#3c1518')}<span>${esc(tm.txt)}</span></button>`)});
+  $('cbody').innerHTML=h;syncPills();
+}
+function renderIng(i){
+  $('list').innerHTML=STEPS[i].ing.map(it=>{const k=key(it.n);return `<li><button class="tile" role="checkbox" aria-checked="${checked.has(k)}" aria-label="${esc(it.n)}, ${esc(qty(it))}" data-key="${esc(k)}"><span class="ic">${ingIcon(it.n)}${CK}</span><span class="n">${esc(it.n)}</span><span class="q">${esc(qty(it))}</span></button></li>`}).join('');
+  updCount();edge();
+}
+function updCount(){if(!cookReady)return;const ks=STEPS[cur].ing.map(it=>key(it.n));$('count').textContent=`${ks.filter(k=>checked.has(k)).length} of ${ks.length}`}
+function edge(){const l=$('list');l.classList.toggle('end',l.scrollTop+l.clientHeight>=l.scrollHeight-4);l.closest('.ing').classList.toggle('sc',l.scrollTop>4)}
+$('list').addEventListener('scroll',edge);
+$('list').addEventListener('click',e=>{const r=e.target.closest('.tile');if(r)toggleCheck(r.dataset.key)});
+
+const SW=['h2','copy','list','count','upw'].map($);let swapT;
+function checkCopy(){const c=$('copyw');const over=c.scrollHeight>c.clientHeight+2;c.classList.toggle('t',over&&c.scrollTop>2);c.classList.toggle('b',over&&c.scrollTop+c.clientHeight<c.scrollHeight-2)}
+$('copyw').addEventListener('scroll',checkCopy);const roCopy=new ResizeObserver(checkCopy);roCopy.observe($('copyw'));
+function go(i,first){
+  if(i<0||i>=STEPS.length||(i===cur&&!first))return;
+  const d=i>=cur?1:-1;cur=i;const s=STEPS[i],last=i===STEPS.length-1;
+  const apply=()=>{$('idx').textContent=pad(i+1)+'/';$('h2').textContent=s.t;renderBody(i);renderIng(i);$('list').scrollTop=0;edge();
+    $('upk').innerHTML=last?'Last step':`Up next &nbsp;·&nbsp; ${pad(i+2)}/`;$('upt').textContent=last?'Serve and enjoy':STEPS[i+1].t;$('copyw').scrollTop=0;checkCopy()};
+  SW.forEach(e=>e.style.setProperty('--d',d));
+  if(first)apply();else{clearTimeout(swapT);SW.forEach(e=>{e.classList.remove('pre');e.classList.add('out')});
+    swapT=setTimeout(()=>{apply();SW.forEach(e=>{e.classList.remove('out');e.classList.add('pre')});void document.body.offsetWidth;SW.forEach(e=>e.classList.remove('pre'))},210)}
+  [...$('segs').children].forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('done',k<i);b.setAttribute('aria-current',k===i?'step':'false')});
+  $('rl').innerHTML=`${pad(i+1)} <span>/ ${pad(STEPS.length)}</span>`;
+  $('prev').disabled=i===0;$('next').innerHTML=last?ICON.done:ICON.next;$('next').setAttribute('aria-label',last?'Finish cooking':'Next step');
+  loadVideo(i,!first);
+}
+$('prev').onclick=()=>go(cur-1);
+$('next').onclick=()=>{if(cur===STEPS.length-1){toast('All done. Enjoy your shakshuka!');[...$('segs').children].forEach(b=>{b.classList.remove('on');b.classList.add('done')});setTimeout(()=>closeCook(true),250)}else go(cur+1)};
+
+/* cook video */
+const va=$('va'),vb=$('vb'),vid=$('vid');let v=va,vtok=0;
+function updTime(){const d=v.duration||12;$('prog').style.width=(v.currentTime/d*100)+'%';$('time').textContent=`${fmt(v.currentTime)} / ${fmt(d)}`;$('track').setAttribute('aria-valuenow',Math.round(v.currentTime/d*100))}
+[va,vb].forEach(el=>{el.addEventListener('click',togglePlay);['play','pause','volumechange'].forEach(ev=>el.addEventListener(ev,()=>{if(el===v)syncV()}));el.addEventListener('timeupdate',()=>{if(el===v)updTime()})});
+function loadVideo(i,animate){
+  const src=`assets/step${i+1}.mp4`,poster=`assets/poster${i+1}.jpg`;
+  if(!animate){v.poster=poster;v.src=src;v.preload='auto';if(isCooking())v.play().catch(()=>syncV());syncV();return}
+  const tok=++vtok,old=v,nv=v===va?vb:va,wasPaused=old.paused&&!autoNext;autoNext=false;
+  nv.muted=old.muted;nv.poster=poster;nv.src=src;nv.preload='auto';nv.load();
+  const show=()=>{if(tok!==vtok)return;v=nv;nv.classList.add('cur');old.classList.remove('cur');syncV();updTime();setTimeout(()=>{if(old!==v)old.pause()},600)};
+  if(wasPaused){nv.addEventListener('loadeddata',show,{once:true})}else{const p=nv.play();if(p)p.then(show).catch(show);else show()}
+}
+function syncV(){vid.classList.toggle('paused',v.paused);
+  $('play').innerHTML=v.paused?ICON.play:ICON.pause;$('play').setAttribute('aria-label',v.paused?'Play video':'Pause video');
+  $('mute').innerHTML=v.muted?ICON.muted:ICON.volDark;$('mute').classList.toggle('on',!v.muted);$('mute').setAttribute('aria-label',v.muted?'Unmute':'Mute')}
+function togglePlay(){if(v.paused){v.play().catch(()=>{})}else v.pause()}
+function toggleMute(){v.muted=!v.muted;if(!v.muted&&v.paused)v.play().catch(()=>{});syncV()}
+$('play').onclick=togglePlay;$('big').onclick=togglePlay;$('mute').onclick=toggleMute;
+function seek(e){const r=$('track').getBoundingClientRect();const p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=p*v.duration}
+let drag=false;$('track').addEventListener('pointerdown',e=>{drag=true;$('track').setPointerCapture(e.pointerId);seek(e)});
+$('track').addEventListener('pointermove',e=>{if(drag)seek(e)});$('track').addEventListener('pointerup',()=>drag=false);
+$('track').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.stopPropagation();e.preventDefault();v.currentTime=Math.max(0,v.currentTime+(e.key==='ArrowRight'?2:-2))}});
+
+/* timers (keep running across both views) */
+let actx;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.28,.56].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.start(t);o.stop(t+.25)})}catch(e){}}
+function addTimer(k){
+  if(timers.has(k)){const t=timers.get(k);t.el.classList.remove('flash');void t.el.offsetWidth;t.el.classList.add('flash');t.el.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});return}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  const [si,ti]=k.split('-').map(Number);const d=STEPS[si].timers[ti];
+  const el=document.createElement('div');el.className='chip';
+  el.innerHTML=`${ICON.clock22}<div class="lb"><small></small><div class="pg"><i></i></div></div><span class="t"></span><button class="pp"></button><button class="x" aria-label="Remove timer">${ICON.x}</button>`;
+  el.querySelector('small').textContent=d.l;
+  const t={label:d.l,total:d.s,left:d.s,running:true,fin:false,el,last:performance.now()};
+  timers.set(k,t);$('hint').hidden=true;$('timers').appendChild(el);$('timers').classList.toggle('many',timers.size>2);
+  el.querySelector('.pp').onclick=()=>{if(t.fin){removeTimer(k);return}t.running=!t.running;t.last=performance.now();drawT(t)};
+  el.querySelector('.x').onclick=()=>removeTimer(k);
+  drawT(t);syncPills();el.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});
+}
+function removeTimer(k){const t=timers.get(k);if(!t)return;t.el.remove();timers.delete(k);$('hint').hidden=timers.size>0;$('timers').classList.toggle('many',timers.size>2);syncPills();updRtm()}
+function drawT(t){t.el.querySelector('.t').textContent=t.fin?'Done':fmtC(t.left);t.el.querySelector('.pg i').style.width=((1-t.left/t.total)*100)+'%';
+  const pp=t.el.querySelector('.pp');pp.innerHTML=t.fin?ICON.check:t.running?ICON.pause:ICON.play;pp.setAttribute('aria-label',t.fin?'Dismiss timer':t.running?'Pause timer':'Resume timer');
+  t.el.classList.toggle('paused',!t.running&&!t.fin);t.el.classList.toggle('fin',t.fin);t.el.setAttribute('aria-label',`${t.label} timer, ${t.fin?'finished':fmtC(t.left)+' left'}`)}
+function syncPills(){document.querySelectorAll('.tp').forEach(p=>{const t=timers.get(p.dataset.k);const sp=p.querySelector('span');const [si,ti]=p.dataset.k.split('-').map(Number);
+  p.classList.toggle('run',!!t&&!t.fin);p.classList.toggle('fin',!!t&&t.fin);sp.textContent=!t?STEPS[si].timers[ti].txt:t.fin?'Done':fmtC(t.left)+' left';
+  p.setAttribute('aria-label',t?`${t.label} timer running`:`Start ${STEPS[si].timers[ti].txt} timer`)})}
+$('cbody').addEventListener('click',e=>{const p=e.target.closest('.tp');if(p)addTimer(p.dataset.k)});
+function updRtm(){const show=!isCooking()&&timers.size>0;$('rtm').hidden=!show;if(!show)return;
+  const list=[...timers.values()];const next=list.filter(t=>!t.fin).sort((a,b)=>a.left-b.left)[0]||list[0];
+  $('rtmt').innerHTML=`${esc(next.label)}<b>${next.fin?'Done':fmtC(next.left)}</b>${list.length>1?` &nbsp;+${list.length-1}`:''}`}
+setInterval(()=>{const now=performance.now();let any=false;
+  timers.forEach(t=>{if(t.running&&!t.fin){t.left-=(now-t.last)/1000;t.last=now;if(t.left<=0){t.left=0;t.fin=true;t.running=false;beep();toast(`${t.label} timer is done`)}drawT(t);any=true}else t.last=now});
+  if(any){syncPills();updRtm()}},250);
+
+/* ================= connect the two views ================= */
+let lastFocus=null;
+let cookStarted=false; /* true once cook mode has been opened; cleared when the recipe is finished */
+function openCook(i){
+  cookStarted=true;lastFocus=document.activeElement;rv.pause();
+  document.documentElement.classList.add('cooking');$('cook').setAttribute('aria-hidden','false');$('recipe').setAttribute('aria-hidden','true');
+  if(location.hash!=='#cook-mode')history.replaceState(null,'','#cook-mode');
+  if(i!=null&&i!==cur){autoNext=true;go(i)}else v.play().catch(()=>syncV());updMini();updRtm();setTimeout(()=>$('close').focus({preventScroll:true}),60);
+}
+function closeCook(done){
+  if(!isCooking())return;v.pause();
+  document.documentElement.classList.remove('cooking');$('cook').setAttribute('aria-hidden','true');$('recipe').removeAttribute('aria-hidden');
+  history.replaceState(null,'','#recipe');updRtm();
+  $('instr').scrollIntoView({block:'start'});if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+  /* hand off to a paused mini-player on the same step and moment */
+  if(done===true){finished=true;rv.pause();seekTo(0);playing=-1;unsel=true;pipOn=false;markPlaying();updMini();return}
+  const clipT=Math.min(LENS[cur]-.1,Math.max(0,v.currentTime||0));rv.pause();seekTo(STARTS[cur]+clipT);
+  playing=cur;pipOn=true;miniDismissed=false;markPlaying();updMini();pipUpd();syncRV();
+  const on=document.querySelector('.stp.on');if(on)on.scrollIntoView({block:'center'});
+}
+let finished=false;
+/* Start cook mode: always step 1, whatever was played on the recipe page; resume the current step only
+   if cook mode was already started and the recipe not yet finished */
+$('openCook').onclick=()=>{if(finished||!cookStarted){finished=false;[...$('segs').children].forEach(b=>b.classList.remove('done'));openCook(0)}else openCook(cur)};
+$('rtmb').onclick=()=>openCook();
+$('close').onclick=closeCook;
+window.addEventListener('hashchange',()=>{if(location.hash==='#cook-mode')openCook();else closeCook()});
+document.addEventListener('keydown',e=>{if(!isCooking()||e.target.closest('input,textarea'))return;
+  if(e.key==='Escape'){closeCook()}else if(e.key==='ArrowRight'){go(cur+1)}else if(e.key==='ArrowLeft'){go(cur-1)}
+  else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();togglePlay()}else if(e.key.toLowerCase()==='m'){toggleMute()}});
+const roVid=new ResizeObserver(()=>document.documentElement.style.setProperty('--railw',vid.getBoundingClientRect().width+'px'));roVid.observe(vid);
+
+/* init */
+setServ(BASE);if(!same(applied,DEF))applyIngredients();syncRV();rvTime();
+cookReady=true;go(0,true);v.pause();
+if(location.hash==='#cook-mode')openCook();
+}
+</script>
+<script>
+/* smooth mini-player: the video glides between its spot on the page and the corner (or rises softly when its spot is off screen) */
+(()=>{const rv=document.getElementById('rv');if(!rv)return;const box=rv.querySelector('.rv-in');if(!box||!box.animate)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');let last=null,was=rv.classList.contains('mini'),anim=null;
+  const snap=()=>{const r=box.getBoundingClientRect();last={x:r.left,y:r.top,w:r.width,h:r.height}};
+  let raf=0;const q=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;snap()})};
+  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);document.addEventListener('pointerdown',snap,true);document.addEventListener('keydown',snap,true);snap();
+  const vis=r=>r&&r.y<innerHeight*.85&&r.y+r.h>innerHeight*.15&&r.w>0;
+  new MutationObserver(()=>{const now=rv.classList.contains('mini');if(now===was)return;was=now;const from=last;
+    if(!now&&rv.dataset.closing){delete rv.dataset.closing;if(anim)anim.cancel();snap();return}
+    if(anim)anim.cancel();const r=box.getBoundingClientRect(),to={x:r.left,y:r.top,w:r.width,h:r.height};last=to;
+    if(reduce.matches){anim=box.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});return}
+    const ease='cubic-bezier(.22,1,.36,1)';
+    if(!now&&vis(from)&&to.w>0){const s=from.w/to.w;
+      anim=box.animate([{transformOrigin:'0 0',transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${s})`,opacity:.85},{transformOrigin:'0 0',transform:'none',opacity:1}],{duration:520,easing:ease})}
+    else if(now){anim=box.animate([{opacity:0,transform:'translateY(28px) scale(.96)'},{opacity:1,transform:'none'}],{duration:480,easing:ease})}
+    else{anim=box.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})}
+  }).observe(rv,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+</body>
+</html>
